@@ -46,5 +46,14 @@ struct Material {
     int alphaMode = 0;
     int hasTexture;
 };
-
+struct GPULight{
+    glm::vec4 pos;
+    glm::vec4 color;
+    glm::vec4 direction;
+    glm::vec4 properties;
+};
+struct TileInfo{
+    unsigned offset;
+    unsigned lightCount;
+};
 #endif

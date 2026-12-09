@@ -5,6 +5,7 @@
  * 
  */
 Renderer2D::Renderer2D() : m_fence(nullptr){
+    m_Shader = nullptr;
     glCreateVertexArrays(1, &m_VAO);
 
     glCreateBuffers(1, &m_VBO);
@@ -42,15 +43,16 @@ Renderer2D::Renderer2D() : m_fence(nullptr){
     glVertexArrayAttribFormat(m_VAO, 1, 2, GL_FLOAT, GL_FALSE, offsetof(vboData, texCoords));
     glVertexArrayAttribIFormat(m_VAO, 2, 1, GL_INT, offsetof(vboData, id));
 }
-void Renderer2D::LoadShader(unsigned _shader){
-    glDeleteProgram(m_Shader);
+void Renderer2D::LoadShader(Shader* _shader){
+    if(m_Shader!=nullptr)
+        delete m_Shader;
     m_Shader = _shader;
 }
 Renderer2D::~Renderer2D() {
     glDeleteBuffers(1,&m_IBO);
     glDeleteBuffers(1,&m_VBO);
     glDeleteBuffers(1,&m_SSBO);
-    glDeleteProgram(m_Shader);
+    delete m_Shader;
 }
 void Renderer2D::Render(Object2D obj){
     objToRender.push_back(obj);
@@ -98,18 +100,19 @@ void Renderer2D::flush(){
     
     objToRender.clear();
     
-    glUseProgram(m_Shader);
+    m_Shader->Use();
     glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, m_SSBO);
     Camera cam = Engine::getInstance().camera;
-    glUniformMatrix4fv(glGetUniformLocation(m_Shader, "proj_matrix"),1,GL_FALSE, glm::value_ptr(cam.GetProj2D()));
-    glUniformMatrix4fv(glGetUniformLocation(m_Shader, "vw_matrix"),1,GL_FALSE, glm::value_ptr(cam.GetView2D()));
-    glUniform1i(glGetUniformLocation(m_Shader, "texture[0]"), MainTextureAtlas.GetTextureSlot());
+    glUniformMatrix4fv(m_Shader->getUniform("proj_matrix"),1,GL_FALSE, glm::value_ptr(cam.GetProj2D()));
+    glUniformMatrix4fv(m_Shader->getUniform("vw_matrix"),1,GL_FALSE, glm::value_ptr(cam.GetView2D()));
+    glUniform1i(m_Shader->getUniform("texture[0]"), MainTextureAtlas.GetTextureSlot());
     MainTextureAtlas.Bind();
     glBindVertexArray(m_VAO);
     
     
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glDisable(GL_DEPTH_TEST);
     glDrawElements(GL_TRIANGLES, m_indexCount, GL_UNSIGNED_SHORT, NULL);
     glDisable(GL_BLEND);
     glBindVertexArray(0);

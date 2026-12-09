@@ -12,6 +12,8 @@
 #include "Entity.h"
 #include <locale>
 #include <codecvt>
+#include <Graphics/Framebuffer.h>
+#include <Graphics/Renderers/ScreenRenderer.h>
 //#include <vulkan/vulkan.h>
 /*! \mainpage NGE (NewbiesGameEngine)
  *
@@ -32,14 +34,15 @@
 
 
 int main (){
-    glm::vec3 BACKGROUND_COLOR(0.25,0.25,0.25);
+    glm::vec3 BACKGROUND_COLOR(0.0,0.0,0.0);
     Engine& gameEngine = Engine::getInstance("NGE");
     gameEngine.setBackgroundColor(BACKGROUND_COLOR);
 
 
     LoadSpritesToMemroy();
     LoadModelsToMemory();
-
+    //Framebuffer fb(1920,1080);
+    ScreenRenderer mainScene(1920,1080);
     Renderer renderer;
     
     
@@ -139,6 +142,9 @@ int main (){
         obj.scale = glm::vec2(2.5);
         obj.anim_speed = 0.03 * deltaTime;
         obj.Update();
+
+
+
         gameEngine.BeginDraw();
         
         if(keyboard_check('R')) renderer.ReloadShaders(15);
@@ -155,10 +161,32 @@ int main (){
         //map.rotation.y += glm::radians(hinput*3.0f);
         map.UpdateAnimation(1.0);
         //map.scale = glm::vec3(1,-1,1);
+
+        Light flashLight;
+        flashLight.color = glm::vec3(1.0f);
+        flashLight.radius = 100.0f;
+        flashLight.intensity = 50.0f;
+        flashLight.innerCutoff = 15.5f;
+        flashLight.outerCutoff = 19.5f;
+        flashLight.mode = LightMode::SPOT;
+
+        glm::quat rotation = cam.GetRotationQuat();
+        glm::vec3 camPos = cam.orbit + rotation * glm::vec3(0.0f, 0.0f, cam.orbitDistance);
+        glm::vec3 forward = cam.GetForward();
+        glm::vec3 right  = cam.GetRight();
+        glm::vec3 up = cam.GetUp();
+        flashLight.position = camPos + rotation * glm::vec3(0.2, -0.2,-0.3);
+
+
+        flashLight.direction = glm::normalize(cam.GetForward());
+        renderer.AddLight(flashLight);
+
         renderer.Render(map);
         
         renderer.Flush();
-        
+
+        mainScene.Render(renderer.fb->GetColorAttachment());
+
         gameEngine.EndDraw();
         
     }

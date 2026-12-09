@@ -1,39 +1,32 @@
 #include "Renderer.h"
 Renderer::Renderer() : toFlush(0){
-    unsigned shader3D = CreateShader(LoadShaderFromFile("./Graphics/Shaders/shader3D.vs").c_str(),
-                                     LoadShaderFromFile("./Graphics/Shaders/shader3D.fs").c_str());
-    unsigned shader2D = CreateShader(LoadShaderFromFile("./Graphics/Shaders/shader.vs").c_str(),
-                                     LoadShaderFromFile("./Graphics/Shaders/shader.fs").c_str());
-    unsigned fontShader = CreateShader(LoadShaderFromFile("./Graphics/Shaders/fontShader.vs").c_str(),
-                                     LoadShaderFromFile("./Graphics/Shaders/fontShader.fs").c_str());
-    unsigned primShader = CreateShader(LoadShaderFromFile("./Graphics/Shaders/primShader.vs").c_str(),
-                                     LoadShaderFromFile("./Graphics/Shaders/primShader.fs").c_str());
-
+    Shader* shader3D = new Shader(std::string("shader3D"));
+    Shader* shader2D = new Shader(std::string("shader"));
+    Shader* fontShader = new Shader(std::string("fontShader"));
+    Shader* primShader = new Shader(std::string("primShader"));
     renderer3D.LoadShader(shader3D);
     renderer2D.LoadShader(shader2D);
     textRenderer.LoadShader(fontShader);
     primRenderer.LoadShader(primShader);
+    fb = new Framebuffer(1920,1080);
+    renderer3D.SetDepthTexture(fb->GetDepthAttachment());
 }
 void Renderer::ReloadShaders(uint8_t shaders){
-    unsigned shader; 
+    Shader* shader; 
     if(shaders & 1){
-        shader = CreateShader(LoadShaderFromFile("./Graphics/Shaders/shader.vs").c_str(),
-                              LoadShaderFromFile("./Graphics/Shaders/shader.fs").c_str());
+        shader = new Shader(std::string("shader"));
         renderer2D.LoadShader(shader);
     }
     if(shaders & 2){
-        shader = CreateShader(LoadShaderFromFile("./Graphics/Shaders/fontShader.vs").c_str(),
-                              LoadShaderFromFile("./Graphics/Shaders/fontShader.fs").c_str());
+        shader = new Shader(std::string("fontShader"));
         textRenderer.LoadShader(shader);
     }
     if(shaders & 4){
-        shader = CreateShader(LoadShaderFromFile("./Graphics/Shaders/primShader.vs").c_str(),
-                              LoadShaderFromFile("./Graphics/Shaders/primShader.fs").c_str());
+        shader = new Shader(std::string("primShader"));
         primRenderer.LoadShader(shader);
     }
     if(shaders & 8){
-        shader = CreateShader(LoadShaderFromFile("./Graphics/Shaders/shader3D.vs").c_str(),
-                              LoadShaderFromFile("./Graphics/Shaders/shader3D.fs").c_str());
+        shader = new Shader(std::string("shader3D"));
         renderer3D.LoadShader(shader);
     }
 }
@@ -42,7 +35,7 @@ Renderer::~Renderer(){
 }
 
 void Renderer::Flush(){
-
+    fb->Bind();
     if(toFlush & 1)
         renderer2D.flush();
     if(toFlush & 2)
@@ -51,4 +44,5 @@ void Renderer::Flush(){
         primRenderer.flush();
     if(toFlush & 8)
         renderer3D.flush();
+    fb->Unbind();
 }

@@ -4,6 +4,7 @@
 #include "Renderers/Renderer2D.h"
 #include "Renderers/Renderer3D.h"
 #include "Renderers/TextRenderer.h"
+#include <Graphics/Framebuffer.h>
 
 
 template<typename>
@@ -13,6 +14,9 @@ class Renderer{
 public:
     Renderer();
     ~Renderer();
+    void AddLight(Light light){
+        renderer3D.AddLight(light);
+    }
     template<typename T>
     void Render(T&& object){
         using U = std::remove_cvref_t<T>;
@@ -39,6 +43,7 @@ public:
     void ReloadShaders(uint8_t);
     void Flush();
 
+    Framebuffer* fb;
 private:
     uint8_t toFlush;
     Renderer2D renderer2D;

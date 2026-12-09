@@ -120,6 +120,7 @@ TextRenderer::GlyphMesh TextRenderer::tessellateGlyph(FT_Face face, FT_UInt glyp
 TextRenderer::TextRenderer(std::string fnt, float fntSize) : fontName(fnt), fontColor(glm::vec4(1.0f)), fontScale(fntSize), fontRotation(0.0f),
                                                              Valign(Align::TOP), Halign(Align::LEFT),
                                                              indexCount(0), vboOffset(0), m_fence(nullptr){
+    m_Shader = nullptr;
     FT_Library ft;
     if (FT_Init_FreeType(&ft)){
         std::cout << "ERROR::FREETYPE: Could not init FreeType Library" << std::endl;
@@ -149,7 +150,7 @@ TextRenderer::TextRenderer(std::string fnt, float fntSize) : fontName(fnt), font
 TextRenderer::~TextRenderer(){
     glDeleteBuffers(1,&m_VBO);
     glDeleteBuffers(1,&m_IBO);
-    glDeleteProgram(m_Shader);
+    delete m_Shader;
 }
 void TextRenderer::initRenderer(){
     
@@ -247,19 +248,20 @@ void TextRenderer::Render(Text text){
         pen_x += g.advance * fontScale;
     }
 }
-void TextRenderer::LoadShader(unsigned _shader){
-    glDeleteProgram(m_Shader);
+void TextRenderer::LoadShader(Shader* _shader){
+    if(m_Shader!=nullptr)
+        delete m_Shader;
     m_Shader = _shader;
 }
 void TextRenderer::flush(){
-    glUseProgram(m_Shader);
+    m_Shader->Use();
     Camera cam = Engine::getInstance().camera;
-    glUniformMatrix4fv(glGetUniformLocation(m_Shader, "vw_matrix"), 1, GL_FALSE, glm::value_ptr(cam.GetView2D()));
-    glUniformMatrix4fv(glGetUniformLocation(m_Shader, "proj_matrix"), 1, GL_FALSE, glm::value_ptr(cam.GetProj2D()));
+    glUniformMatrix4fv(m_Shader->getUniform("vw_matrix"), 1, GL_FALSE, glm::value_ptr(cam.GetView2D()));
+    glUniformMatrix4fv(m_Shader->getUniform("proj_matrix"), 1, GL_FALSE, glm::value_ptr(cam.GetProj2D()));
     
     
     glBindVertexArray(m_VAO);
-    //glDisable(GL_DEPTH_TEST);
+    glDisable(GL_DEPTH_TEST);
     //glDepthMask(GL_FALSE);
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);

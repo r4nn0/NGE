@@ -6,8 +6,12 @@
 #include <dirent.h>
 #include <regex>
 #include <Object2D.h>
-#include <Graphics/Object3D.h>
-
+#include <Entity.h>
+#include <Graphics/TextureManager.h>
+#include <Graphics/Light.h>
+#include <Graphics/Shape.h>
+#include <Graphics/Text.h>
+#include <Graphics/Shader.h>
 static const std::wstring ar_alphabet = {
     0xfe8f, 0xfe95, 0xfe99, 0xfe9d,
     0xfea1, 0xfea5, 0xfeb1, 0xfeb5,

@@ -1,58 +1,63 @@
 #ifndef RENDERER3D_H
 #define RENDERER3D_H
 
-#include <ngestd.h>
-#include <Entity.h>
-#include <Graphics/TextureManager.h>
-
-class Renderer3D{
+#include "RendererTemplate.h"
+class Renderer3D : public RendererTemplate{
 public:
     Renderer3D();
-    virtual ~Renderer3D();
+    ~Renderer3D();
     
+    void AddLight(Light&);
+    void SetDepthTexture(unsigned texture){ m_DepthTexture = texture;}
     void Render(Entity&);
-    void LoadShader(unsigned);
-    void flush();
-    /**
-     * @brief A variable that counts drawcalls per frame
-     * 
-     */
-protected:
-
+    void LoadShader(Shader*) override;
+    void flush() override;
+    
+    
 private:
+    void DepthPass();
+    void LightCulling();
+    void ForwardPass();
+    unsigned m_DepthTexture;
+    unsigned m_OpaqueSize, m_BlendSize;
     GLuint m_timerQuery[2] = {};
     int    m_timerQueryIndex = 0;
     bool   m_timerQueryReady = false;
-
-    
+    unsigned m_LightCount;
+    Shader* m_DepthShader;
+    Shader* m_LightCullingShader;
     unsigned int vboOffset, m_indexCount, m_instanceCount, m_morphPositionsOffset, m_jointOffset, m_morphWeightsOffset, m_nodeMatrixOffset, m_materialOffset, m_drawDataOffset;
-    unsigned int m_VAO, m_VBO, m_IBO, m_Shader, m_ModelMatricesSSBO, m_MorphPositionsSSBO,m_JointMatricesSSBO, m_MorphWeightsSSBO, m_NodeMatricesSSBO, m_MaterialsSSBO, m_DrawDataSSBO;
+    unsigned int  m_ModelMatricesSSBO, m_MorphPositionsSSBO,m_JointMatricesSSBO, m_MorphWeightsSSBO, m_NodeMatricesSSBO, m_MaterialsSSBO, m_DrawDataSSBO, m_LightsUBO, m_TileInfoSSBO, m_TileLightIndicesSSBO;
     
-    void *m_vboBase, *m_indexBase, *m_mmSSBOBase, *m_mpSSBOBase, *m_jmSSBOBase, *m_mwSSBOBase, *m_nmSSBOBase, *m_materialSSBOBase, *m_ddSSBOBase;
+    GLuint m_LightIndexAllocatorSSBO = 0;
+
+    GLuint m_TilesX = 0;
+    GLuint m_TilesY = 0;
+
+    static constexpr GLuint TILE_SIZE = 16;
+    static constexpr GLuint MAX_LIGHTS_PER_TILE = 100;
+
+    void ResetLightIndexCounter();
+
+    void *m_vboBase, *m_indexBase, *m_mmSSBOBase, *m_mpSSBOBase, *m_jmSSBOBase, *m_mwSSBOBase, *m_nmSSBOBase, *m_materialSSBOBase, *m_ddSSBOBase, *m_LightUBOBase;
     GLsync m_fence;
 
 
     glm::mat4 m_lightSpaceMatrix;
-
+    
 
     // Window size — needed to size the feedback FBO at 1/4 resolution
     glm::vec2 window_size;
 
     GLint m_uProjMatrix = -1;
     GLint m_uVwMatrix = -1;
-    
-    GLint m_uLightMode = -1;
-    GLint m_uLightDir = -1;
-    GLint m_uLightPos = -1;
+    GLint m_uLightCount= -1;
     GLint m_uViewPos = -1;
-    GLint m_uLightColor = -1;
-    GLint m_uLightIntensity = -1;
     GLint m_uAmbientStrength = -1;
-    GLint m_uLightRadius = -1;
-    GLint m_uSpotInnerCutOff = -1;
-    GLint m_uSpotOuterCutOff = -1;
+    GLint m_uTilesX = -1;
 
     std::vector<std::reference_wrapper<Object3D>> Objects3DToRender;
+    std::vector<GPULight> Lights;
 };
 
 #endif // RENDERER2D_H

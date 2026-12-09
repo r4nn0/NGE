@@ -1,20 +1,20 @@
 #ifndef RENDERER2D_H
 #define RENDERER2D_H
 
-#include <ngestd.h>
+#include "RendererTemplate.h"
 
 
-class Renderer2D {
+class Renderer2D : public RendererTemplate {
 public:
     Renderer2D();
-    virtual ~Renderer2D();
+    ~Renderer2D();
     void Render(Object2D);
-    void LoadShader(unsigned);
-    void flush();
+    void LoadShader(Shader*) override;
+    void flush() override;
 protected:
 
 private:
-    unsigned int m_VAO, m_VBO, m_IBO, m_SSBO, m_Shader;
+    unsigned int m_SSBO;
     void* m_vboBase, *m_ssboBase;
     struct vboData{
         glm::vec3 pos;

@@ -6,10 +6,12 @@
 ## A couple of collision checking functions
 ## Shader hotloading
 
-### Use UBO instead of uniforms for lights (Next step)
-### Use Forward+ Lighting (Next step too?)
+
+### Fix Culling
+### Make loadShader function use std::move instead of copying the object
+
 ### Add shadow map
-### Add scenes for better level design
+
 ### Add soundplaying to engine using OpenAL: https://github.com/kcat/openal-soft
 ### Add collision boxes (Both 2D and 3D)
 ### Fix 2D Camera zoom
@@ -44,7 +46,8 @@
 
 ### Add Vulkan support since only nvidia and amd gpus support bindless textures (Skip)
 ### Alternativaly add TextureArrays (3D arrays with fixed size, up to 2048 layers per texture array) (Skip)
-
+### Add scenes for better level design (Done)
+### Use Forward+ Lighting (Done)
 ### Add SSBO instead of passing global values with each VBO (ex. object's transform position is applied to all vertices) (Done)
 ### Add 2D camera (Done)
 ### Add bindless textures (SSBO) (Done)
@@ -55,7 +58,7 @@
 ### Implement MaxRect packing (Done)
 ### Add primitive renderer + ploygon class to render any object of your choice (Done)
 ### Add two seperate VBOs for the primitive renderer (One for filled polygons and one for outlined) (Done)
-
+### Use UBO instead of uniforms for lights (Done)
 
 
 

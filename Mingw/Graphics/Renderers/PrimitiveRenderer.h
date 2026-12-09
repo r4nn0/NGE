@@ -1,18 +1,17 @@
 #ifndef PRIMITIVE_RENDERER_H
 #define PRIMITIVE_RENDERER_H
 
-#include <Graphics/Shape.h>
-#include <ngestd.h>
+#include "RendererTemplate.h"
 
-class PrimitiveRenderer{
+class PrimitiveRenderer : public RendererTemplate{
 public:
     PrimitiveRenderer();
-    virtual ~PrimitiveRenderer();
+    ~PrimitiveRenderer();
     void Render(Shape);
-    void LoadShader(unsigned);
-    void flush();
+    void LoadShader(Shader*) override;
+    void flush() override;
 private:
-    unsigned int m_Shader;
+
     unsigned *m_VAO, *m_VBO, *m_IBO, m_SSBO;
     void* m_vboBase0, * m_iboBase0, * m_vboBase1, * m_iboBase1, *m_SSBOBase;
 

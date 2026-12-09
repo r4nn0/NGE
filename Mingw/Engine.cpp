@@ -71,13 +71,8 @@ Engine::Engine(const char* window_title, int _window_width, int _window_height) 
     glCullFace(GL_BACK);
     glFrontFace(GL_CCW); // Or GL_CW depending on your model's winding order
     */
-    glDepthMask(GL_TRUE);
-    glEnable(GL_DEPTH_TEST);
-    glDepthFunc(GL_LESS);
     
     //glEnable(GL_DEPTH_WRITEMASK);
-
-    glViewport(0, 0, window_size.x, window_size.y);
 }
 
 

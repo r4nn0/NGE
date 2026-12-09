@@ -1,5 +1,6 @@
 #include "PrimitiveRenderer.h"
 PrimitiveRenderer::PrimitiveRenderer() : m_VAO((unsigned*)malloc(sizeof(unsigned)*2)), m_VBO((unsigned*)malloc(sizeof(unsigned)*2)), m_IBO((unsigned*)malloc(sizeof(unsigned)*2)){
+    m_Shader = nullptr;
     glCreateVertexArrays(2, m_VAO);
 
     glCreateBuffers(2, m_VBO);
@@ -39,15 +40,16 @@ PrimitiveRenderer::PrimitiveRenderer() : m_VAO((unsigned*)malloc(sizeof(unsigned
         glVertexArrayAttribIFormat(m_VAO[v], 1, 1, GL_UNSIGNED_INT, offsetof(vboData, id));
     }
 }
-void PrimitiveRenderer::LoadShader(unsigned _shader){
-    glDeleteProgram(m_Shader);
+void PrimitiveRenderer::LoadShader(Shader* _shader){
+    if(m_Shader != nullptr)
+        delete m_Shader;
     m_Shader = _shader;
 }
 PrimitiveRenderer::~PrimitiveRenderer() {
     glDeleteBuffers(2,m_IBO);
     glDeleteBuffers(2,m_VBO);
     
-    glDeleteProgram(m_Shader);
+    delete m_Shader;
 }
 void PrimitiveRenderer::Render(Shape shape){
     shapesToRender.push_back(shape);
@@ -94,11 +96,11 @@ void PrimitiveRenderer::flush(){
 
     
     
-    glUseProgram(m_Shader);
+    m_Shader->Use();
     glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, m_SSBO);
     Camera cam = Engine::getInstance().camera;
-    glUniformMatrix4fv(glGetUniformLocation(m_Shader, "vw_matrix"), 1, GL_FALSE, glm::value_ptr(cam.GetView2D()));
-    glUniformMatrix4fv(glGetUniformLocation(m_Shader, "proj_matrix"), 1, GL_FALSE, glm::value_ptr(cam.GetProj2D()));
+    glUniformMatrix4fv(m_Shader->getUniform("vw_matrix"), 1, GL_FALSE, glm::value_ptr(cam.GetView2D()));
+    glUniformMatrix4fv(m_Shader->getUniform("proj_matrix"), 1, GL_FALSE, glm::value_ptr(cam.GetProj2D()));
     
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);

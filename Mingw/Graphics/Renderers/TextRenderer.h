@@ -1,16 +1,15 @@
 #ifndef TEXT_RENDERER_H
 #define TEXT_RENDERER_H
 #include <iostream>
-#include <ngestd.h>
+#include "RendererTemplate.h"
 #include <tesselator.h>
 #include <unordered_map>
 #include <ft2build.h>
-#include <Graphics/Text.h>
 #include FT_FREETYPE_H
 enum Align{
     LEFT = -1, TOP = -1, MIDDLE = 0, CENTER=0, RIGHT=1, BOTTOM=1
 };
-class TextRenderer{
+class TextRenderer : public RendererTemplate{
 private:
     struct GlyphMesh {
         std::vector<glm::vec3> vertices;
@@ -36,8 +35,8 @@ public:
     void setFontRotation(float);
     void setValign(Align);
     void setHalign(Align);
-    void LoadShader(unsigned);
-    void flush();
+    void LoadShader(Shader*) override;
+    void flush() override;
 private:
 
     void tessellateQuadratic(glm::vec2 p0, glm::vec2 p1, glm::vec2 p2,
@@ -56,7 +55,7 @@ private:
     float fontRotation;
     Align Valign;
     Align Halign;
-    unsigned m_VAO, m_VBO, m_IBO, m_Shader;
+    
     unsigned indexCount;
     unsigned vboOffset;
     

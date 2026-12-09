@@ -23,7 +23,7 @@ glm::mat4 Camera::GetView3D(){
         transform *= glm::mat4_cast(q);
         transform = glm::translate(transform, glm::vec3(0.0f,0.0f, orbitDistance));
         view3D = glm::inverse(transform);
-        dirty &= ~View3D;
+        //dirty &= ~View3D;
     }
 
     return view3D;
