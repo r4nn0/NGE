@@ -189,13 +189,8 @@ std::vector<glm::vec2> TexturePage::maxRect(unsigned char* data, int width, int 
     UVs.push_back(glm::vec2(x2,y2));
     UVs.push_back(glm::vec2(x1,y2));
     
-    //return glm::vec2(x1, y1);
+    
     return UVs;
-    /*for (unsigned int y = 0;y < height;y++) {
-        int srcIndex = width * y * m_ChannelNum;
-        int dstIndex = (newTex.x + m_Width *(y+newTex.y)) * m_ChannelNum;
-        memcpy(&m_TexturePage[dstIndex], &data[srcIndex], width*m_ChannelNum);
-    }*/
 }
 void TexturePage::Bind() {
     glActiveTexture(GL_TEXTURE0+m_Slot);

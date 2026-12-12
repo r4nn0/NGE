@@ -8,23 +8,18 @@
 
 
 ### Fix Culling
-### Make loadShader function use std::move instead of copying the object
-
 ### Add shadow map
-
 ### Add soundplaying to engine using OpenAL: https://github.com/kcat/openal-soft
 ### Add collision boxes (Both 2D and 3D)
-### Fix 2D Camera zoom
-
-
-
-### Fix so that there is only one renderer for sprites and fonts (Skip maybe?)
-### OR Implement rendering to framebuffer (created texture) instead of rendering to the main render target immediately
+### Fix 2D Camera zoom (Skip?)
 
 
 
 
-### !IMPORTANT: Fix light for objects that has no material attached (Manual renderd objects / Polygons)
+
+
+
+
 
 ### Fix Skybox (Currently using obselete functions, use modern GL calls instead)
 
@@ -37,7 +32,7 @@
 
 ### Add ImGUI support
 
-### Avoid unnecessary buffer mapping / unmapping (Map only once and keep using the mapped storage)
+
 
 
 
@@ -59,7 +54,9 @@
 ### Add primitive renderer + ploygon class to render any object of your choice (Done)
 ### Add two seperate VBOs for the primitive renderer (One for filled polygons and one for outlined) (Done)
 ### Use UBO instead of uniforms for lights (Done)
-
-
+### Fix so that there is only one renderer for sprites and fonts (Skip)
+### OR Implement rendering to framebuffer (created texture) instead of rendering to the main render target immediately (Done)
+### Fix light for objects that has no material attached (Manual renderd objects / Polygons) (Done)
+### Avoid unnecessary buffer mapping / unmapping (Map only once and keep using the mapped storage) (Done)
 
 

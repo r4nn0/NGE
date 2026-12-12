@@ -15,7 +15,7 @@
  * @brief Initialize batch renderer to pass correct values to shaders
  * 
  */
-Renderer3D::Renderer3D() : m_LightCount(0), m_OpaqueSize(0), m_BlendSize(0), vboOffset(0), m_indexCount(0), m_instanceCount(0),m_morphPositionsOffset(0), m_jointOffset(0), m_morphWeightsOffset(0), m_nodeMatrixOffset(0), m_materialOffset(1), m_drawDataOffset(0) , m_fence(nullptr), window_size(Engine::getInstance().getWindowSize()){
+Renderer3D::Renderer3D() : m_LightCount(0), m_OpaqueSize(0), m_BlendSize(0), vboOffset(0), m_indexCount(0), m_instanceCount(0),m_morphPositionsOffset(0), m_jointOffset(0), m_morphWeightsOffset(0), m_nodeMatrixOffset(0), m_materialOffset(0), m_drawDataOffset(0) , m_fence(nullptr), window_size(Engine::getInstance().getWindowSize()), updateIndices(false), firstFlush(false){
     m_Shader = nullptr;
     glGenQueries(2, m_timerQuery);
     glCreateVertexArrays(1, &m_VAO);
@@ -85,13 +85,13 @@ Renderer3D::Renderer3D() : m_LightCount(0), m_OpaqueSize(0), m_BlendSize(0), vbo
 
     m_vboBase = glMapNamedBufferRange(m_VBO, 0, BUFFER_SIZE3D, GL_MAP_WRITE_BIT | GL_MAP_PERSISTENT_BIT | GL_MAP_COHERENT_BIT | GL_MAP_FLUSH_EXPLICIT_BIT);
     m_indexBase = glMapNamedBufferRange(m_IBO, 0, INDICES_SIZE3D, GL_MAP_WRITE_BIT | GL_MAP_PERSISTENT_BIT | GL_MAP_COHERENT_BIT | GL_MAP_FLUSH_EXPLICIT_BIT);
-    m_mmSSBOBase = glMapNamedBufferRange(m_ModelMatricesSSBO, 0, MODEL_MATRICES_SSBO_SIZE3D, GL_MAP_WRITE_BIT | GL_MAP_PERSISTENT_BIT | GL_MAP_COHERENT_BIT | GL_MAP_FLUSH_EXPLICIT_BIT);
-    m_mpSSBOBase = glMapNamedBufferRange(m_MorphPositionsSSBO, 0, MORPH_POSITIONS_SSBO_SIZE3D, GL_MAP_WRITE_BIT | GL_MAP_PERSISTENT_BIT | GL_MAP_COHERENT_BIT | GL_MAP_FLUSH_EXPLICIT_BIT);
-    m_jmSSBOBase = glMapNamedBufferRange(m_JointMatricesSSBO, 0, JOINT_MATRICES_SSBO_SIZE3D, GL_MAP_WRITE_BIT | GL_MAP_PERSISTENT_BIT | GL_MAP_COHERENT_BIT | GL_MAP_FLUSH_EXPLICIT_BIT);
-    m_mwSSBOBase =  glMapNamedBufferRange(m_MorphWeightsSSBO, 0, MORPH_WEIGHTS_SSBO_SIZE3D, GL_MAP_WRITE_BIT | GL_MAP_PERSISTENT_BIT | GL_MAP_COHERENT_BIT | GL_MAP_FLUSH_EXPLICIT_BIT);
-    m_nmSSBOBase = glMapNamedBufferRange(m_NodeMatricesSSBO, 0, NODE_MATRICES_SSBO_SIZE3D, GL_MAP_WRITE_BIT | GL_MAP_PERSISTENT_BIT | GL_MAP_COHERENT_BIT | GL_MAP_FLUSH_EXPLICIT_BIT);
-    m_materialSSBOBase = glMapNamedBufferRange(m_MaterialsSSBO, 0, MATERIAL_SSBO_SIZE_3D, GL_MAP_WRITE_BIT | GL_MAP_PERSISTENT_BIT | GL_MAP_COHERENT_BIT | GL_MAP_FLUSH_EXPLICIT_BIT);
-    m_ddSSBOBase = glMapNamedBufferRange(m_DrawDataSSBO, 0, 2*MEGABYTE, GL_MAP_WRITE_BIT | GL_MAP_PERSISTENT_BIT | GL_MAP_COHERENT_BIT | GL_MAP_FLUSH_EXPLICIT_BIT);
+    m_mmSSBOBase = glMapNamedBufferRange(m_ModelMatricesSSBO, 0, MODEL_MATRICES_SSBO_SIZE3D, GL_MAP_WRITE_BIT | GL_MAP_PERSISTENT_BIT | GL_MAP_COHERENT_BIT );
+    m_mpSSBOBase = glMapNamedBufferRange(m_MorphPositionsSSBO, 0, MORPH_POSITIONS_SSBO_SIZE3D, GL_MAP_WRITE_BIT | GL_MAP_PERSISTENT_BIT | GL_MAP_COHERENT_BIT );
+    m_jmSSBOBase = glMapNamedBufferRange(m_JointMatricesSSBO, 0, JOINT_MATRICES_SSBO_SIZE3D, GL_MAP_WRITE_BIT | GL_MAP_PERSISTENT_BIT | GL_MAP_COHERENT_BIT );
+    m_mwSSBOBase =  glMapNamedBufferRange(m_MorphWeightsSSBO, 0, MORPH_WEIGHTS_SSBO_SIZE3D, GL_MAP_WRITE_BIT | GL_MAP_PERSISTENT_BIT | GL_MAP_COHERENT_BIT );
+    m_nmSSBOBase = glMapNamedBufferRange(m_NodeMatricesSSBO, 0, NODE_MATRICES_SSBO_SIZE3D, GL_MAP_WRITE_BIT | GL_MAP_PERSISTENT_BIT | GL_MAP_COHERENT_BIT );
+    m_materialSSBOBase = glMapNamedBufferRange(m_MaterialsSSBO, 0, MATERIAL_SSBO_SIZE_3D, GL_MAP_WRITE_BIT | GL_MAP_PERSISTENT_BIT | GL_MAP_COHERENT_BIT );
+    m_ddSSBOBase = glMapNamedBufferRange(m_DrawDataSSBO, 0, 2*MEGABYTE, GL_MAP_WRITE_BIT | GL_MAP_PERSISTENT_BIT | GL_MAP_COHERENT_BIT );
     m_LightUBOBase = glMapNamedBufferRange(m_LightsUBO, 0, sizeof(GPULight)*100, GL_MAP_WRITE_BIT | GL_MAP_PERSISTENT_BIT | GL_MAP_COHERENT_BIT);
     for(int i=0;i<=8;i++){
         glEnableVertexArrayAttrib(m_VAO,i);
@@ -161,7 +161,7 @@ void Renderer3D::Render(Entity& obj){
 }
 void Renderer3D::flush(){
     //static bool firstFlush = true;
-    std::vector<unsigned> OpaqueMask, blend;
+    //std::vector<unsigned> OpaqueMask, blend;
     glm::vec3 minPos(FLT_MAX), maxPos(-FLT_MAX);
     //GLsizei instanceCount=0, jointOffset=0, morphWeightsOffset=0, morphPositionsOffset=0, drawDataOffset = 0;
     
@@ -194,7 +194,10 @@ void Renderer3D::flush(){
 
     Material defaultMat{};
     materialSSBOptr[0] = defaultMat;
-    vboOffset = m_indexCount = m_instanceCount = m_morphPositionsOffset = m_jointOffset = m_morphWeightsOffset =  m_nodeMatrixOffset = m_materialOffset = m_drawDataOffset = 0;
+    m_drawDataOffset = -1;
+    m_materialOffset = m_instanceCount = m_morphPositionsOffset = m_jointOffset = m_morphWeightsOffset =  m_nodeMatrixOffset = 0;
+
+    
     for(Object3D& obj : Objects3DToRender){
         for(int i=0;i<4 ;i++){
             TextureManager::getInstance().addRef(obj.TextureIDs[i]);
@@ -204,7 +207,7 @@ void Renderer3D::flush(){
         
         std::map<int, int> skinOffsets;
         std::vector<int> morphWeightsOffsets;
-        //GLsizei localJointOffset=0;
+        
         
         unsigned nodeMatrixBaseOffset = m_nodeMatrixOffset;
         memcpy(nmSSBOptr + m_nodeMatrixOffset, obj.nodeGlobalMatrix.data(), obj.nodeGlobalMatrix.size() * sizeof(glm::mat4));
@@ -214,12 +217,11 @@ void Renderer3D::flush(){
         for(Object3D::Skin& skin: obj.skins){
             skinOffsets[skin.skinIndex] =  m_jointOffset;
             memcpy(jmSSBOptr + m_jointOffset, skin.finalJointMatrices.data(), skin.finalJointMatrices.size()* sizeof(glm::mat4));
-            //localJointOffset += skin.finalJointMatrices.size();
+            
             m_jointOffset+=skin.finalJointMatrices.size();
         }
         
-        //lastObjectSkinOffset += localJointOffset;
-        //morphWeightsOffsets.push_back(morphWeightsOffset + lastMorphWeightOffset);
+        
         for(std::vector<float>& morphWeights : obj.morphWeights){
             morphWeightsOffsets.push_back(m_morphWeightsOffset);
             memcpy(mwSSBOptr + m_morphWeightsOffset, morphWeights.data(), morphWeights.size() * sizeof(float));
@@ -227,27 +229,17 @@ void Renderer3D::flush(){
             
         }
         
-        //lastMorphWeightOffset = morphWeightsOffset;
-        //int primID = 0;
+        
         
         
         for(Object3D::Primitive& prim : obj.primitives){
-            int materialDefaultSlot = -1;
-            if(prim.materialIndex>=0 && prim.materialIndex<(int)obj.materials.size()){
-                if(obj.materials[prim.materialIndex].alphaMode != 2) {
-                    for(auto idx : prim.indices) OpaqueMask.push_back(idx + vboOffset);
-                }
-                else{
-                    for(auto idx : prim.indices) blend.push_back(idx + vboOffset);
-                }
-                materialDefaultSlot = m_materialOffset;
-                materialSSBOptr[m_materialOffset++] = obj.materials[prim.materialIndex];
-            }else{
-                for(auto idx : prim.indices) OpaqueMask.push_back(idx + vboOffset); 
-            }
-            
             glm::mat4 normalMat = glm::transpose(glm::inverse(obj.modelMatrix * obj.nodeGlobalMatrix[prim.nodeIndex]));
-            
+            m_drawDataOffset++;
+            int materialDefaultSlot = 0;
+            if(prim.materialIndex>=0 && prim.materialIndex<(int)obj.materials.size()){
+                materialDefaultSlot = ++m_materialOffset;
+                materialSSBOptr[m_materialOffset] = obj.materials[prim.materialIndex];
+            }
             ddSSBOptr[m_drawDataOffset]={obj.instanceID, (unsigned)prim.morphPositions.size(), 
                                          (morphWeightsOffsets.size()>(unsigned)prim.nodeIndex) ? morphWeightsOffsets[prim.nodeIndex] : -1,
                                          m_morphPositionsOffset,
@@ -255,17 +247,23 @@ void Renderer3D::flush(){
                                          (unsigned)prim.vertices.size(),
                                          nodeMatrixBaseOffset+prim.nodeIndex, materialDefaultSlot, normalMat
                                         };
+            if(obj.wasRendered) continue;
+            updateIndices = true;
+            if(prim.materialIndex>=0 && prim.materialIndex<(int)obj.materials.size()){
+                if(obj.materials[prim.materialIndex].alphaMode != 2) {
+                    for(auto idx : prim.indices) OpaqueIndices.push_back(idx + vboOffset);
+                }
+                else{
+                    for(auto idx : prim.indices) BlendIndices.push_back(idx + vboOffset);
+                }
+            }else{
+                for(auto idx : prim.indices) OpaqueIndices.push_back(idx + vboOffset); 
+            }
             
-
             for(std::vector<glm::vec3>& morphPositions : prim.morphPositions){
                 memcpy(mpSSBOptr + m_morphPositionsOffset, morphPositions.data(), morphPositions.size()* sizeof(glm::vec3));
                 m_morphPositionsOffset+=morphPositions.size();
             }
-            /*
-            std::vector<unsigned int> ind = prim.indices;
-            for(unsigned i = 0; i<ind.size();i++){
-                indexPtr[m_indexCount++] = ind[i] + vboOffset;
-            }*/
             
             unsigned localVertexIndex = 0;
             
@@ -278,49 +276,30 @@ void Renderer3D::flush(){
                 currentVertex.vertexIndex = localVertexIndex++;
                 m_Buff[vboOffset++] = currentVertex;
             }
-            m_drawDataOffset++;
+            
+            firstFlush = true;
         }
+        obj.wasRendered = true;
         m_instanceCount++;
     }
-    indexPtr = std::copy(OpaqueMask.begin(), OpaqueMask.end(),indexPtr);
-    indexPtr = std::copy(blend.begin(), blend.end(),indexPtr);
-    m_OpaqueSize = OpaqueMask.size();
-    m_BlendSize = blend.size();
-    // After fill loop, before feedback draw:
     
-    //std::cout << "Vertex buffer size: " << (vboOffset)*sizeof(Vertex3D) <<std::endl;
-    /*
-    glUnmapNamedBuffer(m_VBO);
-    glUnmapNamedBuffer(m_IBO);
-    glUnmapNamedBuffer(m_ModelMatricesSSBO);
-    glUnmapNamedBuffer(m_MorphPositionsSSBO);
-    glUnmapNamedBuffer(m_JointMatricesSSBO);
-    glUnmapNamedBuffer(m_MorphWeightsSSBO);
-    glUnmapNamedBuffer(m_NodeMatricesSSBO);*/
-    //Objects3DToRender.clear();
+    if(updateIndices){
+        indexPtr = std::copy(OpaqueIndices.begin(), OpaqueIndices.end(),indexPtr);
+        indexPtr = std::copy(BlendIndices.begin(), BlendIndices.end(),indexPtr);
+        m_OpaqueSize = OpaqueIndices.size();
+        m_BlendSize = BlendIndices.size();
+    }
+    
     Lights.clear();
-    /////////////////////
     
-    /*if(firstFlush){
-        std::cout << "sizeof(Vertex3D) = " << sizeof(Vertex3D) << "\n";
-        std::cout << "Total VBO data = " << (float)vboOffset * sizeof(Vertex3D) / (1024*1024) << "MB\n";
-        std::cout << "Total IBO data = " << (float)m_indexCount * sizeof(unsigned) / (1024*1024) << "MB\n";
-        std::cout << "Total vertices: " << vboOffset << "\n";
-        std::cout << "Total indices: " << m_indexCount << "\n";
-        std::cout << "Ratio: " << (float)m_indexCount / vboOffset << "\n";
-        firstFlush=false;
-        std::cout << "Flushed Once" << std::endl;
-        
-    }*/
-    glFlushMappedNamedBufferRange(m_VBO, 0, vboOffset * sizeof(Vertex3D));
-    glFlushMappedNamedBufferRange(m_IBO, 0, (OpaqueMask.size()+blend.size()) * sizeof(unsigned int));
-    glFlushMappedNamedBufferRange(m_ModelMatricesSSBO, 0, m_instanceCount * sizeof(glm::mat4));
-    glFlushMappedNamedBufferRange(m_MorphPositionsSSBO, 0, m_morphPositionsOffset * sizeof(glm::vec3));
-    glFlushMappedNamedBufferRange(m_JointMatricesSSBO, 0, m_jointOffset * sizeof(glm::mat4));
-    glFlushMappedNamedBufferRange(m_MorphWeightsSSBO, 0, m_morphWeightsOffset * sizeof(float));
-    glFlushMappedNamedBufferRange(m_NodeMatricesSSBO, 0, m_nodeMatrixOffset * sizeof(glm::mat4));
-    glFlushMappedNamedBufferRange(m_MaterialsSSBO, 0, m_materialOffset * sizeof(Material));
-    glFlushMappedNamedBufferRange(m_DrawDataSSBO, 0, m_drawDataOffset * sizeof(DrawData));
+    if(firstFlush){
+        glFlushMappedNamedBufferRange(m_VBO, 0, vboOffset * sizeof(Vertex3D));
+        glFlushMappedNamedBufferRange(m_IBO, 0, (m_OpaqueSize + m_BlendSize) * sizeof(unsigned int));
+        firstFlush = false;
+        std::cout << m_OpaqueSize << ":" << m_BlendSize << std::endl;
+        std::cout << "Flushed !" << std::endl;
+    }
+    
     DepthPass();
     LightCulling();
     glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT);
@@ -420,32 +399,15 @@ void Renderer3D::ForwardPass(){
     glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 4, m_NodeMatricesSSBO);
     glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 5, m_MaterialsSSBO);
     glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 6, m_DrawDataSSBO);
-    glBindBufferBase(GL_UNIFORM_BUFFER, 7, m_LightsUBO);
+    glBindBufferBase(GL_UNIFORM_BUFFER,        7, m_LightsUBO);
     glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 8, m_TileInfoSSBO);
     glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 9, m_TileLightIndicesSSBO);
     
     
     Camera cam = Engine::getInstance().camera;
     glm::mat4 viewMat = cam.GetView3D();
-    //glm::vec3 camForward=cam.GetForward();
-    //camForward.x *=-1;
-    //camForward.y *=-1;
-    //camForward.z *=-1;
     
-    //glm::vec3 lightDir = glm::normalize(camForward);
-    //glm::vec3 lightColor =  glm::vec3(1.f, 1.f, 1.f);
-
     
-    //glm::vec3 lightPos = cam.position3D;
-
-    /*glm::mat4 lightView = glm::lookAt(lightPos, sceneCenter, 
-                                    glm::vec3(0.0f, -1.0f, 0.0f));
-    glm::mat4 lightProj = glm::ortho(-sceneRadius, sceneRadius,
-                                    -sceneRadius, sceneRadius,
-                                    0.1f, sceneRadius * 4.0f);
-    */
-
-    //printf("%f %f %f\n", camForward.x, camForward.y, camForward.z);
     glUniformMatrix4fv(m_uProjMatrix, 1,GL_FALSE,glm::value_ptr(cam.GetProj3D()));
     glUniformMatrix4fv(m_uVwMatrix,1,GL_FALSE, glm::value_ptr(viewMat));
 

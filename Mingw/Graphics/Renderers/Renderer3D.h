@@ -56,6 +56,8 @@ private:
     GLint m_uAmbientStrength = -1;
     GLint m_uTilesX = -1;
 
+    std::vector<unsigned> OpaqueIndices, BlendIndices;
+    bool updateIndices, firstFlush;
     std::vector<std::reference_wrapper<Object3D>> Objects3DToRender;
     std::vector<GPULight> Lights;
 };
