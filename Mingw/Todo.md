@@ -12,24 +12,7 @@
 ### Add soundplaying to engine using OpenAL: https://github.com/kcat/openal-soft
 ### Add collision boxes (Both 2D and 3D)
 ### Fix 2D Camera zoom (Skip?)
-
-
-
-
-
-
-
-
-
-### Fix Skybox (Currently using obselete functions, use modern GL calls instead)
-
-
-
 ### Add tripple buffering (better performance)
-
-
-
-
 ### Add ImGUI support
 
 
@@ -58,5 +41,4 @@
 ### OR Implement rendering to framebuffer (created texture) instead of rendering to the main render target immediately (Done)
 ### Fix light for objects that has no material attached (Manual renderd objects / Polygons) (Done)
 ### Avoid unnecessary buffer mapping / unmapping (Map only once and keep using the mapped storage) (Done)
-
-
+### Fix Skybox (Currently using obselete functions, use modern GL calls instead) (Done)

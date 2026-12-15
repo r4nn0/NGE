@@ -36,6 +36,7 @@ Renderer::~Renderer(){
 
 void Renderer::Flush(){
     fb->Bind();
+    skyboxRenderer.Render();
     if(toFlush & 1)
         renderer2D.flush();
     if(toFlush & 2)

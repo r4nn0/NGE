@@ -1,5 +1,6 @@
 #ifndef RENDERER_HEADER
 #define RENDERER_HEADER
+#include "Renderers/SkyboxRenderer.h"
 #include "Renderers/PrimitiveRenderer.h"
 #include "Renderers/Renderer2D.h"
 #include "Renderers/Renderer3D.h"
@@ -50,6 +51,7 @@ private:
     Renderer3D renderer3D;
     TextRenderer textRenderer;
     PrimitiveRenderer primRenderer;
+    Skybox skyboxRenderer;
 };
 
 

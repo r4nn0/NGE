@@ -267,7 +267,7 @@ void TextRenderer::flush(){
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     glClear(GL_DEPTH_BUFFER_BIT);
     glDrawElements(GL_TRIANGLES, indexCount, GL_UNSIGNED_INT, NULL);
-    glDisable(GL_BLEND);
+    //glDisable(GL_BLEND);
     //glDepthMask(GL_TRUE);
     //glEnable(GL_DEPTH_TEST);
     

@@ -44,21 +44,25 @@ Skybox::Skybox(){
     glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
     glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);
 
-    glGenVertexArrays(1, &m_VAO);
-
-    glGenBuffers(1, &m_VBO);
-    glBindVertexArray(m_VAO);
-    glBindBuffer(GL_ARRAY_BUFFER, m_VBO);
-    glBufferData(GL_ARRAY_BUFFER, skyboxVertices.size()*sizeof(float), skyboxVertices.data(), GL_STATIC_DRAW);
+    glCreateVertexArrays(1, &m_VAO);
+    glCreateBuffers(1, &m_VBO);
+    glNamedBufferStorage(m_VBO, skyboxVertices.size()*sizeof(float), skyboxVertices.data(), 0);
+    glVertexArrayVertexBuffer(m_VAO, 0, m_VBO, 0, sizeof(float)*3);
+    //glBindBuffer(GL_ARRAY_BUFFER, m_VBO);
+    //glBufferData(GL_ARRAY_BUFFER, skyboxVertices.size()*sizeof(float), skyboxVertices.data(), GL_STATIC_DRAW);
     
-    glEnableVertexAttribArray(0);
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
+    //glEnableVertexAttribArray(0);
+    glEnableVertexArrayAttrib(m_VAO, 0);
+    //glVertexArrayAttribBinding(m_VAO,i,0);
+    
+    glVertexArrayAttribFormat(m_VAO, 0, 3, GL_FLOAT, GL_FALSE, 0);
     m_Shader=CreateShader(LoadShaderFromFile("./Graphics/Shaders/skyboxShader.vs").c_str(),
                           LoadShaderFromFile("./Graphics/Shaders/skyboxShader.fs").c_str());
 }
 
 void Skybox::Render(){
     glDepthFunc(GL_LEQUAL);
+    glDepthMask(GL_FALSE);
 
     glUseProgram(m_Shader);
     Camera cam = Engine::getInstance().camera;
@@ -70,6 +74,6 @@ void Skybox::Render(){
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_CUBE_MAP, m_TextureID);
     glDrawArrays(GL_TRIANGLES, 0, 36);
-
-    glDepthFunc(GL_LESS);
+    //glDepthMask(GL_TRUE);
+    //glDepthFunc(GL_LESS);
 }

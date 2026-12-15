@@ -110,7 +110,7 @@ void PrimitiveRenderer::flush(){
     glBindVertexArray(m_VAO[1]);
     glDrawElements(GL_LINES, iboOffset[1], GL_UNSIGNED_SHORT, NULL);
 
-    glDisable(GL_BLEND);
+    //glDisable(GL_BLEND);
     glBindVertexArray(0);
     glUseProgram(0);
 }

@@ -427,27 +427,21 @@ void Renderer3D::ForwardPass(){
     }*/
     //glBeginQuery(GL_TIME_ELAPSED, m_timerQuery[m_timerQueryIndex]);
     
-    glEnable(GL_CULL_FACE);
-    glCullFace(GL_BACK);
+    glDisable(GL_CULL_FACE);
+    //glCullFace(GL_BACK);
     glDisable(GL_BLEND);
-    ///////////
+    glDepthFunc(GL_EQUAL);
     glDepthMask(GL_TRUE);
     glEnable(GL_DEPTH_TEST);
-    glDepthFunc(GL_EQUAL);
-
+    glEnable(GL_SAMPLE_ALPHA_TO_COVERAGE);
     glDrawElements(GL_TRIANGLES, m_OpaqueSize, GL_UNSIGNED_INT, NULL);
     
-    //glDepthMask(GL_FALSE);
-    //glEnable(GL_SAMPLE_ALPHA_TO_COVERAGE);
-    glDisable(GL_CULL_FACE);
+    
 
-    glDepthFunc(GL_LEQUAL);
-    glDepthMask(GL_FALSE);
+    glDepthFunc(GL_LESS);
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-    
     glDrawElements(GL_TRIANGLES, m_BlendSize, GL_UNSIGNED_INT, (void*)(m_OpaqueSize*sizeof(unsigned)));
-    glDepthMask(GL_TRUE);
     
     m_fence= glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
 

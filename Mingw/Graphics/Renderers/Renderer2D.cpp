@@ -109,12 +109,13 @@ void Renderer2D::flush(){
     MainTextureAtlas.Bind();
     glBindVertexArray(m_VAO);
     
-    
+    glDisable(GL_DEPTH_TEST);
+    glDisable(GL_CULL_FACE);
+    glDepthMask(GL_FALSE);
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-    glDisable(GL_DEPTH_TEST);
     glDrawElements(GL_TRIANGLES, m_indexCount, GL_UNSIGNED_SHORT, NULL);
-    glDisable(GL_BLEND);
+    
     glBindVertexArray(0);
     m_fence = glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
     MainTextureAtlas.Unbind();

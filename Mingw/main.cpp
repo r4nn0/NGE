@@ -1,9 +1,4 @@
 #include <algorithm>
-#include "Graphics/Renderers/Renderer2D.h"
-#include "Graphics/Renderers/Renderer3D.h"
-#include "Graphics/Renderers/TextRenderer.h"
-#include "Graphics/Renderers/SkyboxRenderer.h"
-#include "Graphics/Renderers/PrimitiveRenderer.h"
 #include "Graphics/Renderer.h"
 #include <glm/gtx/string_cast.hpp>
 #include <windows.h>
@@ -14,6 +9,7 @@
 #include <codecvt>
 #include <Graphics/Framebuffer.h>
 #include <Graphics/Renderers/ScreenRenderer.h>
+#include "Timer.h"
 //#include <vulkan/vulkan.h>
 /*! \mainpage NGE (NewbiesGameEngine)
  *
@@ -41,20 +37,19 @@ int main (){
 
     LoadSpritesToMemroy();
     LoadModelsToMemory();
-    //Framebuffer fb(1920,1080);
+    
     ScreenRenderer mainScene(1920,1080);
     Renderer renderer;
-    
     
     
     Object2D obj("sonic_run");
     Object2D wall("wall");
     Entity map("Woman");
-    //Entity test("test");
+    
     std::wstring fpsString = L"0";
     
     float actdir= -60;
-    float actpitch=60;
+    float actpitch= 0;
     float sense = 0.12f;
     float hsp = 0, vsp=0, zsp=-2.5;
     const float desiredFPS = 200;
@@ -62,19 +57,21 @@ int main (){
     Camera& cam = gameEngine.camera;
     
     float fpsReal=0;
-    auto prevTime=std::chrono::steady_clock::now();
-    
+    //auto prevTime=std::chrono::steady_clock::now();
+    CTimer ct;
+    ct.Init();
     while(!glfwWindowShouldClose(gameEngine.get_window())){
+        ct.Update();
         float LX = gamepad_axis_value(0, GLFW_GAMEPAD_AXIS_LEFT_X) > 0.5 ? 1 : gamepad_axis_value(0, GLFW_GAMEPAD_AXIS_LEFT_X) <-0.5 ? -1 : 0;
         float LY = gamepad_axis_value(0, GLFW_GAMEPAD_AXIS_LEFT_Y) > 0.5 ? 1 : gamepad_axis_value(0, GLFW_GAMEPAD_AXIS_LEFT_Y) <-0.5 ? -1 : 0;
 
         float RX = gamepad_axis_value(0, GLFW_GAMEPAD_AXIS_RIGHT_X) > 0.5 ? 1 : gamepad_axis_value(0, GLFW_GAMEPAD_AXIS_RIGHT_X) <-0.5 ? -1 : 0;
         float RY = gamepad_axis_value(0, GLFW_GAMEPAD_AXIS_RIGHT_TRIGGER) > 0.5 ? 1 : gamepad_axis_value(0, GLFW_GAMEPAD_AXIS_RIGHT_TRIGGER) <-0.5 ? -1 : 0;
         //std::cout << "LX: " << LX << "\nLY: " << LY << "\nRX: " << RX << "\nRY: " << RY << std::endl;
-        auto currTime=std::chrono::steady_clock::now();
-        std::chrono::duration<float> dt = currTime-prevTime;
-        prevTime=currTime;
-        fpsReal = 1.f / dt.count();
+        //auto currTime=std::chrono::steady_clock::now();
+        //std::chrono::duration<float> dt = currTime-prevTime;
+        //prevTime=currTime;
+        fpsReal = ct.GetFPS();
         static float deltaTime = 1;
         if(fpsReal>0.0f)
             deltaTime = desiredFPS/fpsReal;
@@ -85,6 +82,7 @@ int main (){
             fpsString = std::to_wstring((int)gmath::round(fpsReal));
             updatestrFPS=0;
         }
+        //fpsString = std::to_wstring((int)gmath::round());
         //std::cout << "FPS: " <<fpsReal <<  std::endl;
         if (keyboard_check_pressed(GLFW_KEY_ESCAPE))
             break;
@@ -99,8 +97,8 @@ int main (){
         if(actdir<0) actdir += 360;
         float dir = glm::radians(actdir);
         actpitch+=(mouse_y-cam.view_size.y/2) * sense + (RY);
-        if (actpitch > 60.0f) actpitch = 60.0f;
-        if (actpitch < -60.0f) actpitch = -60.0f;
+        if (actpitch > 75.0f) actpitch = 75.0f;
+        if (actpitch < -75.0f) actpitch = -75.0f;
         float pitch = glm::radians(actpitch);
 
         
@@ -152,8 +150,11 @@ int main (){
         
         //std::wstring pos = to_wstring(glm::to_string(cam.GetForward()));
         Text text(fpsString, glm::vec3(32,32,0));
+        std::wstring camCoordStr =  std::to_wstring(cam.position3D.x) + L", " + std::to_wstring(cam.position3D.y) + L", "  + std::to_wstring(cam.position3D.z);
+        Text camCoords (camCoordStr, glm::vec3(32,64,0));
         text.col = glm::vec4(0.5,0.0,0.5,1.0);
         
+        renderer.Render(camCoords);
         renderer.Render(text);
         renderer.Render(obj);
         //renderer.Render(wall);
@@ -161,7 +162,10 @@ int main (){
         //map.rotation.y += glm::radians(hinput*3.0f);
         map.UpdateAnimation(1.0);
         //map.scale = glm::vec3(1,-1,1);
-
+        Light sun;
+        sun.color = glm::vec3(1, 204/255.f, 51/255.f);
+        sun.mode = LightMode::DIRECTIONAL;
+        sun.direction = glm::normalize(glm::vec3(-1.0f, 0.3f, 0.0f));
         Light flashLight;
         flashLight.color = glm::vec3(1.0f);
         flashLight.radius = 100.0f;
@@ -172,21 +176,19 @@ int main (){
 
         glm::quat rotation = cam.GetRotationQuat();
         glm::vec3 camPos = cam.orbit + rotation * glm::vec3(0.0f, 0.0f, cam.orbitDistance);
-        glm::vec3 forward = cam.GetForward();
-        glm::vec3 right  = cam.GetRight();
-        glm::vec3 up = cam.GetUp();
-        flashLight.position = camPos + rotation * glm::vec3(0.2, -0.2,-0.3);
+        
+        flashLight.position = camPos + rotation * glm::vec3(0.0, -0.2,-0.3);
 
 
         flashLight.direction = glm::normalize(cam.GetForward());
         renderer.AddLight(flashLight);
+        renderer.AddLight(sun);
 
         renderer.Render(map);
         
         renderer.Flush();
-
         mainScene.Render(renderer.fb->GetColorAttachment());
-
+        
         gameEngine.EndDraw();
         
     }
