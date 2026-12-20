@@ -1,18 +1,13 @@
 #include <algorithm>
-#include "Graphics/Scene.h"
-#include <glm/gtx/string_cast.hpp>
-
-#include "Networking/NetworkManager.h"
-
-#include <windows.h>
-#include "ngestd.h"
-#include "TestPlayer.h"
-#include "Entity.h"
 #include <locale>
 #include <codecvt>
+#include <Util/ngestd.h>
+#include <Core/Entity.h>
 #include <Graphics/Framebuffer.h>
+#include <Graphics/Scene.h>
 #include <Graphics/Renderers/ScreenRenderer.h>
-
+#include <Networking/NetworkManager.h>
+#include <glm/gtx/string_cast.hpp>
 
 //#include "Networking/UDPTransport.h"
 //#include <vulkan/vulkan.h>
@@ -64,7 +59,7 @@ int main (){
     float hsp = 0, vsp=0, zsp=-2.5;
     const float desiredFPS = 200;
     
-    //Camera& cam = gameEngine.camera;
+    
     
     float fpsReal=0;
     //auto prevTime=std::chrono::steady_clock::now();

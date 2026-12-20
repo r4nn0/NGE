@@ -1,12 +1,11 @@
-#ifndef NGESTD_HEADER
-#define NGESTD_HEADER
+#pragma once
 #include <iostream>
 #include <vector>
 #include <algorithm>
 #include <dirent.h>
 #include <regex>
-#include <Object2D.h>
-#include <Entity.h>
+#include <Core/Object2D.h>
+#include <Core/Entity.h>
 #include <Graphics/TextureManager.h>
 #include <Graphics/Light.h>
 #include <Graphics/Shape.h>
@@ -64,5 +63,3 @@ namespace Collision{
     Object2D* circle(float, float, float, Object2D&);
     Object2D* point(float, float, Object2D&);
 }
-
-#endif

@@ -1,5 +1,4 @@
-#ifndef RENDERER2D_H
-#define RENDERER2D_H
+#pragma once
 
 #include "RendererTemplate.h"
 
@@ -40,4 +39,3 @@ private:
     std::vector<Object2D> objToRender;
 };
 
-#endif // RENDERER2D_H

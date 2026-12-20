@@ -1,5 +1,4 @@
-#ifndef SCREEN_RENDERER_HEADER
-#define SCREEN_RENDERER_HEADER
+#pragma once
 #include <GL/glew.h>
 #include <Graphics/Shader.h>
 #include <iostream>
@@ -15,5 +14,3 @@ private:
     unsigned m_ScreenWidth, m_ScreenHeight;
 };
 
-
-#endif

@@ -1,12 +1,12 @@
-#ifndef OBJECT3D_H
-#define OBJECT3D_H
+#pragma once
 #include <iostream>
 #include <unordered_map>
 #include <fstream>
 #include <sstream>
 #include <vector>
 #include <tiny_gltf.h>
-#include <Ngetype.h>
+#include <Util/Ngetype.h>
+#include <glm/gtc/type_ptr.hpp>
 class Object3D
 {
 public:
@@ -92,4 +92,3 @@ public:
     void switchTexture(int texID);
 };
 extern std::map<std::string, Object3D*> ObjectsTotal;
-#endif // OBJECT3D_H

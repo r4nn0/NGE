@@ -1,5 +1,4 @@
-#ifndef RENDERER3D_H
-#define RENDERER3D_H
+#pragma once
 
 #include "RendererTemplate.h"
 class Renderer3D : public RendererTemplate{
@@ -62,4 +61,3 @@ private:
     std::vector<GPULight> Lights;
 };
 
-#endif // RENDERER2D_H

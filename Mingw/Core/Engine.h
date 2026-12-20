@@ -1,5 +1,4 @@
-#ifndef GAME_ENGINE
-#define GAME_ENGINE
+#pragma once
 
 /*--------------------------------------*/
 #define MB_LEFT GLFW_MOUSE_BUTTON_1
@@ -14,11 +13,11 @@
 #include <vector>
 #include <GL/glew.h>
 #include <GLFW/glfw3.h>
-#include "Input.h"
-#include "gmath.h"
-#include "Graphics/Camera.h"
-#include "glm/glm.hpp"
-#include "glm/gtc/matrix_transform.hpp"
+#include <Util/Input.h>
+#include <Util/gmath.h>
+#include <Graphics/Camera.h>
+#include <glm/glm.hpp>
+#include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
 #pragma once
 void windowSizeCallback(GLFWwindow*, int, int);
@@ -46,5 +45,3 @@ private:
     GLFWwindow* window;
 
 };
-
-#endif

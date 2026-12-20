@@ -1,11 +1,10 @@
-#ifndef RENDERER_HEADER
-#define RENDERER_HEADER
+#pragma once
 #include "Renderers/SkyboxRenderer.h"
 #include "Renderers/PrimitiveRenderer.h"
 #include "Renderers/Renderer2D.h"
 #include "Renderers/Renderer3D.h"
 #include "Renderers/TextRenderer.h"
-#include <Graphics/Framebuffer.h>
+#include "Framebuffer.h"
 
 
 template<typename>
@@ -65,6 +64,3 @@ private:
     PrimitiveRenderer primRenderer;
     Skybox skyboxRenderer;
 };
-
-
-#endif

@@ -1,6 +1,5 @@
-#ifndef LIGHT_HEADER
-#define LIGHT_HEADER
-#include <Ngetype.h>
+#pragma once
+#include <Util/Ngetype.h>
 enum class LightMode{
     DIRECTIONAL = 0, POINT, SPOT
 };
@@ -15,9 +14,3 @@ struct Light{
     float outerCutoff;
     enum LightMode mode;
 };
-
-
-
-
-
-#endif

@@ -1,5 +1,4 @@
-#ifndef INPUT_H_INCLUDED
-#define INPUT_H_INCLUDED
+#pragma once
 #include <iostream>
 #include <GLFW/glfw3.h>
 
@@ -27,4 +26,3 @@ extern bool gamepad_check_pressed(int, int);
 extern bool gamepad_check(int, int);
 extern bool gamepad_check_released(int, int);
 extern float gamepad_axis_value(int, int);
-#endif

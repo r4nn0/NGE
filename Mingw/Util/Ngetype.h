@@ -1,8 +1,6 @@
+#pragma once
 #include <glm/glm.hpp>
 #include <glm/gtx/string_cast.hpp>
-#include <Object2D.h>
-#ifndef NGETYPE_H
-#define NGETYPE_H
 struct Vertex3D{
     glm::vec4 tangent;
     glm::vec3 pos;
@@ -56,4 +54,3 @@ struct TileInfo{
     unsigned offset;
     unsigned lightCount;
 };
-#endif

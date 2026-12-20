@@ -1,9 +1,8 @@
-#ifndef GAME_SPRITE
-#define GAME_SPRITE
+#pragma once
 
-#include "../Engine.h"
-#include "stb_image.h"
-#include "stb_image_write.h"
+#include <Core/Engine.h>
+#include <stb_image.h>
+#include <stb_image_write.h>
 #include <map>
 #include <functional>
 class Sprite{
@@ -54,4 +53,5 @@ public:
 };
 extern std::map<std::string, Sprite*> SpritesTotal;
 extern TexturePage MainTextureAtlas;
-#endif
+
+

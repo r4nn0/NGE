@@ -1,6 +1,4 @@
-#ifndef GMATH_H_INCLUDED
-#define GMATH_H_INCLUDED
-
+#pragma once
 
 /// PI
 #define GM_PI 3.14159265358979323846
@@ -71,4 +69,3 @@ namespace gmath{
 
 }
 
-#endif // GMATH_H_INCLUDED

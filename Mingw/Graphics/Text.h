@@ -1,5 +1,4 @@
-#ifndef TEXT_HEADER
-#define TEXT_HEADER
+#pragma once
 #include <iostream>
 #include <glm/glm.hpp>
 class Text{
@@ -13,5 +12,3 @@ public:
     float rot;
 
 };
-
-#endif

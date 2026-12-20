@@ -1,7 +1,6 @@
-#ifndef ENTITY_HEADER
-#define ENTITY_HEADER
+#pragma once
 
-#include "Graphics/Object3D.h"
+#include <Graphics/Object3D.h>
 
 class Entity{
 public:
@@ -19,5 +18,3 @@ private:
     std::string objectName;
     Object3D* model;
 };
-
-#endif

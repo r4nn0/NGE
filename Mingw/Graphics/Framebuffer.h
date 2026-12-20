@@ -1,5 +1,3 @@
-#ifndef FRAMEBUFFER_HEADER
-#define FRAMEBUFFER_HEADER
 #pragma once
 #include <iostream>
 #include <GL/glew.h>
@@ -27,4 +25,3 @@ private:
     unsigned int m_Width;
     unsigned int m_Height;
 };
-#endif

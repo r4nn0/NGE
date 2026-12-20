@@ -1,6 +1,6 @@
-#ifndef RENDERER_TEMPLATE_HEADER
-#define RENDERER_TEMPLATE_HEADER
-#include <ngestd.h>
+#pragma once
+
+#include <Util/ngestd.h>
 class RendererTemplate{
 public:
     //virtual void Render();
@@ -12,6 +12,3 @@ protected:
     Shader* m_Shader;
     Camera* cam;
 };
-
-
-#endif

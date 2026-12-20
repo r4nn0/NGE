@@ -159,13 +159,13 @@ std::vector<unsigned char*> LoadNGESprite(const char* path, Sprite* spr){
 void LoadSpritesToMemroy(){
     DIR *dr;
     dirent *en;
-    dr = opendir("Sprites");
+    dr = opendir("Assets/Sprites");
     std::regex ext(".*\\.ngesprite$");
     std::vector<std::vector<unsigned char*>> t_Pixels;
     
     if (dr) {
         while ((en = readdir(dr)) != NULL) {
-            std::string sname="Sprites/";
+            std::string sname="Assets/Sprites/";
             sname+=en->d_name;
             //std::cout << sname << std::endl;
             if(std::regex_match(sname, ext)){
@@ -195,12 +195,12 @@ void LoadSpritesToMemroy(){
 void LoadModelsToMemory(){
     DIR *dr;
     dirent *en;
-    dr = opendir("3DObjects");
+    dr = opendir("Assets/3DObjects");
     std::regex ext(".*\\.gltf$");
     
     if (dr) {
         while ((en = readdir(dr)) != NULL) {
-            std::string objPath="3DObjects/";
+            std::string objPath="Assets/3DObjects/";
             objPath+=en->d_name;
             if(std::regex_match(objPath, ext)){
                 Object3D *obj = new Object3D(objPath.c_str());

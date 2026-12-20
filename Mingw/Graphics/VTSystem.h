@@ -1,6 +1,7 @@
-#include "Engine.h"
+#pragma once
+#include <Core/Engine.h>
 #include <cstring>
-#include "stb_image.h"
+#include <stb_image.h>
 class VTSystem
 {
 public:

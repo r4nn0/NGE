@@ -15,12 +15,12 @@ Skybox::Skybox(){
     glBindTexture(GL_TEXTURE_CUBE_MAP, m_TextureID);
     
     std::vector<std::string> faces = {
-        "SkyboxTest/px.png",  // +X right
-        "SkyboxTest/nx.png",  // -X left
-        "SkyboxTest/ny.png",  // +Y top
-        "SkyboxTest/py.png",  // -Y bottom
-        "SkyboxTest/pz.png",  // +Z front
-        "SkyboxTest/nz.png"   // -Z back
+        "Assets/SkyboxTest/px.png",  // +X right
+        "Assets/SkyboxTest/nx.png",  // -X left
+        "Assets/SkyboxTest/ny.png",  // +Y top
+        "Assets/SkyboxTest/py.png",  // -Y bottom
+        "Assets/SkyboxTest/pz.png",  // +Z front
+        "Assets/SkyboxTest/nz.png"   // -Z back
     };
     stbi_set_flip_vertically_on_load(true);
     int width, height, channels;

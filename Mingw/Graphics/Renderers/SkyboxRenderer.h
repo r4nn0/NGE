@@ -1,5 +1,4 @@
-#ifndef SKYBOX_RENDERER_H
-#define SKYBOX_RENDERER_H
+#pragma once
 #include "RendererTemplate.h"
 
 class Skybox : public RendererTemplate{
@@ -12,4 +11,3 @@ private:
     std::vector<float> skyboxVertices;
 };
 
-#endif

@@ -1,5 +1,5 @@
-#ifndef OBJECT2D_HEADER
-#define OBJECT2D_HEADER
+#pragma once
+
 #include <Graphics/Sprite.h>
 class Object2D{
 public:
@@ -21,5 +21,3 @@ protected:
     std::vector<glm::vec2> sprite_size;
 
 };
-
-#endif

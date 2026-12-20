@@ -1,8 +1,10 @@
 #rwildcard = $(foreach d,$(wildcard $(1:=/*)),$(call rwildcard,$d,$2) $(filter $(subst *,%,$2),$d))
 srcFiles 	:= $(wildcard *.cpp)
+srcFiles	+= $(wildcard Core/*.cpp)
 srcFiles	+= $(wildcard Graphics/*.cpp)
 srcFiles	+= $(wildcard Graphics/Renderers/*.cpp)
 srcFiles 	+= $(wildcard Networking/*.cpp)
+srcFiles	+= $(wildcard Util/*.cpp)
 objFiles	:= $(patsubst %.cpp,%.o,$(srcFiles))
 DEPENDS 	:= $(patsubst %.cpp,%.d,$(srcFiles))
 Includedirs	:= include .

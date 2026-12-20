@@ -2,4 +2,4 @@
 #define STB_IMAGE_IMPLEMENTATION
 #define STB_IMAGE_WRITE_IMPLEMENTATION
 #define STBI_FAILURE_USERMSG
-#include "tiny_gltf.h"
+#include <tiny_gltf.h>

@@ -1,6 +1,4 @@
-#ifndef PRIMITIVE_RENDERER_H
-#define PRIMITIVE_RENDERER_H
-
+#pragma once
 #include "RendererTemplate.h"
 
 class PrimitiveRenderer : public RendererTemplate{
@@ -33,5 +31,3 @@ private:
 
     std::vector<Shape> shapesToRender;
 };
-
-#endif

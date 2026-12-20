@@ -1,6 +1,5 @@
-#ifndef POLYGON_H
-#define POLYGON_H
-#include "../Engine.h"
+#pragma once
+#include <Core/Engine.h>
 
 class Shape{
 public:
@@ -18,4 +17,3 @@ public:
     static Shape Triangle(glm::vec3, glm::vec3, glm::vec3, bool=false);
     static Shape Line(glm::vec3, glm::vec3);
 };
-#endif

@@ -1,5 +1,5 @@
-#ifndef TEXT_RENDERER_H
-#define TEXT_RENDERER_H
+#pragma once
+
 #include <iostream>
 #include "RendererTemplate.h"
 #include <tesselator.h>
@@ -69,4 +69,3 @@ private:
     
 };
 
-#endif
