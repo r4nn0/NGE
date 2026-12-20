@@ -41,10 +41,10 @@ private:
     bool          m_bPerformanceTimer;
 
     //FPS variables
+    float m_fFPS;
     float m_fTime1;
     float m_fTime2;
     float m_fDiffTime;
-    float m_fFPS;
     int m_iFramesElapsed;
 
 public:

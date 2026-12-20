@@ -2,12 +2,13 @@
 srcFiles 	:= $(wildcard *.cpp)
 srcFiles	+= $(wildcard Graphics/*.cpp)
 srcFiles	+= $(wildcard Graphics/Renderers/*.cpp)
+srcFiles 	+= $(wildcard Networking/*.cpp)
 objFiles	:= $(patsubst %.cpp,%.o,$(srcFiles))
 DEPENDS 	:= $(patsubst %.cpp,%.d,$(srcFiles))
 Includedirs	:= include .
 TARGET		:= 64
 Libdirs		:= lib 
-Libs		:= tess${TARGET} freetype${TARGET} glew${TARGET} glfw${TARGET} glu32 gdi32 winmm opengl32
+Libs		:= tess${TARGET} freetype${TARGET} glew${TARGET} glfw${TARGET} glu32 gdi32 winmm opengl32 ws2_32
 LinkLibs	:= -static #use static or dynamic option to link against versions respectivly
 Macros		:= GLEW_STATIC
 OutFolder	:= bin\x${TARGET}

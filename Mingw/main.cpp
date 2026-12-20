@@ -1,6 +1,9 @@
 #include <algorithm>
-#include "Graphics/Renderer.h"
+#include "Graphics/Scene.h"
 #include <glm/gtx/string_cast.hpp>
+
+#include "Networking/NetworkManager.h"
+
 #include <windows.h>
 #include "ngestd.h"
 #include "TestPlayer.h"
@@ -9,7 +12,9 @@
 #include <codecvt>
 #include <Graphics/Framebuffer.h>
 #include <Graphics/Renderers/ScreenRenderer.h>
-#include "Timer.h"
+
+
+//#include "Networking/UDPTransport.h"
 //#include <vulkan/vulkan.h>
 /*! \mainpage NGE (NewbiesGameEngine)
  *
@@ -34,13 +39,18 @@ int main (){
     Engine& gameEngine = Engine::getInstance("NGE");
     gameEngine.setBackgroundColor(BACKGROUND_COLOR);
 
-
+    /*
+    NetworkManager networkManager;
+    networkManager.Initialize(27016);
+    networkManager.Join("");
+    */
     LoadSpritesToMemroy();
     LoadModelsToMemory();
     
-    ScreenRenderer mainScene(1920,1080);
-    Renderer renderer;
-    
+    Camera cam(glm::vec2(1920, 1080));
+    ScreenRenderer Screen(1920,1080);
+    Scene scene;
+    scene.SetCam(&cam);
     
     Object2D obj("sonic_run");
     Object2D wall("wall");
@@ -54,14 +64,16 @@ int main (){
     float hsp = 0, vsp=0, zsp=-2.5;
     const float desiredFPS = 200;
     
-    Camera& cam = gameEngine.camera;
+    //Camera& cam = gameEngine.camera;
     
     float fpsReal=0;
     //auto prevTime=std::chrono::steady_clock::now();
-    CTimer ct;
-    ct.Init();
+    //CTimer ct;
+    //ct.Init();
     while(!glfwWindowShouldClose(gameEngine.get_window())){
-        ct.Update();
+        //ct.Update();
+        //networkManager.Update(1);
+        //gameEngine.camera = cam;
         float LX = gamepad_axis_value(0, GLFW_GAMEPAD_AXIS_LEFT_X) > 0.5 ? 1 : gamepad_axis_value(0, GLFW_GAMEPAD_AXIS_LEFT_X) <-0.5 ? -1 : 0;
         float LY = gamepad_axis_value(0, GLFW_GAMEPAD_AXIS_LEFT_Y) > 0.5 ? 1 : gamepad_axis_value(0, GLFW_GAMEPAD_AXIS_LEFT_Y) <-0.5 ? -1 : 0;
 
@@ -71,7 +83,7 @@ int main (){
         //auto currTime=std::chrono::steady_clock::now();
         //std::chrono::duration<float> dt = currTime-prevTime;
         //prevTime=currTime;
-        fpsReal = ct.GetFPS();
+        //fpsReal = ct.GetFPS();
         static float deltaTime = 1;
         if(fpsReal>0.0f)
             deltaTime = desiredFPS/fpsReal;
@@ -105,10 +117,10 @@ int main (){
         
 
         float moveSpeed = 0.03 * deltaTime;
-        float turnSpeed = 1.2;
+        //float turnSpeed = 1.2;
         if(keyboard_check(GLFW_KEY_LEFT_SHIFT) || keyboard_check(GLFW_KEY_RIGHT_SHIFT))
             moveSpeed=0.1 * deltaTime;
-        int moving = keyboard_check('W') - keyboard_check('S');
+        //int moving = keyboard_check('W') - keyboard_check('S');
         
         
         hsp -= (((keyboard_check('D') - keyboard_check('A')) * glm::cos(dir)
@@ -145,23 +157,17 @@ int main (){
 
         gameEngine.BeginDraw();
         
-        if(keyboard_check('R')) renderer.ReloadShaders(15);
-        /*NOTE: You can only render after Engin::BeginDraw call and before Engine::EndDraw call*/
+        if(keyboard_check('R')) scene.ReloadShaders(15);
         
-        //std::wstring pos = to_wstring(glm::to_string(cam.GetForward()));
         Text text(fpsString, glm::vec3(32,32,0));
         std::wstring camCoordStr =  std::to_wstring(cam.position3D.x) + L", " + std::to_wstring(cam.position3D.y) + L", "  + std::to_wstring(cam.position3D.z);
         Text camCoords (camCoordStr, glm::vec3(32,64,0));
         text.col = glm::vec4(0.5,0.0,0.5,1.0);
         
-        renderer.Render(camCoords);
-        renderer.Render(text);
-        renderer.Render(obj);
-        //renderer.Render(wall);
+        
         map.rotation.x = glm::radians(180.0f);
-        //map.rotation.y += glm::radians(hinput*3.0f);
         map.UpdateAnimation(1.0);
-        //map.scale = glm::vec3(1,-1,1);
+        
         Light sun;
         sun.color = glm::vec3(1, 204/255.f, 51/255.f);
         sun.mode = LightMode::DIRECTIONAL;
@@ -169,25 +175,28 @@ int main (){
         Light flashLight;
         flashLight.color = glm::vec3(1.0f);
         flashLight.radius = 100.0f;
-        flashLight.intensity = 50.0f;
-        flashLight.innerCutoff = 15.5f;
-        flashLight.outerCutoff = 19.5f;
+        flashLight.intensity = 25.0f;
+        flashLight.innerCutoff = 10.5f;
+        flashLight.outerCutoff = 25.5f;
         flashLight.mode = LightMode::SPOT;
 
         glm::quat rotation = cam.GetRotationQuat();
         glm::vec3 camPos = cam.orbit + rotation * glm::vec3(0.0f, 0.0f, cam.orbitDistance);
         
-        flashLight.position = camPos + rotation * glm::vec3(0.0, -0.2,-0.3);
-
-
+        flashLight.position = camPos ;
         flashLight.direction = glm::normalize(cam.GetForward());
-        renderer.AddLight(flashLight);
-        renderer.AddLight(sun);
 
-        renderer.Render(map);
-        
-        renderer.Flush();
-        mainScene.Render(renderer.fb->GetColorAttachment());
+
+        scene.AddLight(flashLight);
+        scene.AddLight(sun);
+
+        scene.Add(map);
+        scene.Add(camCoords);
+        scene.Add(text);
+        scene.Add(obj);
+
+        scene.Render();
+        Screen.Render(scene.fb->GetColorAttachment());
         
         gameEngine.EndDraw();
         

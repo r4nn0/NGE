@@ -31,7 +31,7 @@ public:
     void BeginDraw();
     void EndDraw();
     void ToggleCursorVisibility();
-    Camera camera;
+    //Camera camera;
     bool isCursorHidden;
     GLFWwindow* get_window();
     

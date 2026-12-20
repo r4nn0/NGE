@@ -28,7 +28,7 @@ Engine::Engine(const char* window_title, int _window_width, int _window_height) 
     std::cout << mode->refreshRate << "hz" << std::endl;
     if(_window_width<=0 || _window_height<=0)
         window_size = glm::vec2(mode->width, mode->height);
-    camera.view_size = window_size;
+    //camera.view_size = window_size;
     glfwWindowHint(GLFW_DECORATED, GLFW_FALSE);
     glfwWindowHint(GLFW_SAMPLES, 4);
     glEnable(GL_MULTISAMPLE);
@@ -85,8 +85,7 @@ void Engine::ToggleCursorVisibility(){
     isCursorHidden = !isCursorHidden;
 }
 void windowSizeCallback(GLFWwindow* window, int width, int height){
-    //view_width = width;
-    //view_height = height;
+    
     Engine::getInstance().window_size = glm::vec2(width, height);
     glViewport(0, 0, width, height);
 }

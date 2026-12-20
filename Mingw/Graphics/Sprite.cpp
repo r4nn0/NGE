@@ -95,13 +95,13 @@ void TexturePage::maxRect(unsigned char* data, Sprite* spr, int t_Frame){
     int width = spr->m_FramesSize[t_Frame].x;
 	int height = spr->m_FramesSize[t_Frame].y;
     Rect* found = nullptr;
-    int index = 0;
+    //int index = 0;
     for(Rect& rect: m_FreeRects){
         if(width <= rect.width && height<= rect.height){
             found = &rect;
             break;
         }
-        index++;
+        //index++;
     }
     if(!found) return;
     Rect newTex;
@@ -150,13 +150,13 @@ std::vector<glm::vec2> TexturePage::maxRect(unsigned char* data, int width, int 
         m_Initiated=true;
     }
     Rect* found = nullptr;
-    int index = 0;
+    //int index = 0;
     for(Rect& rect: m_FreeRects){
         if(width <= rect.width && height<= rect.height){
             found = &rect;
             break;
         }
-        index++;
+        //index++;
     }
     //if(!found) return;
     Rect newTex;

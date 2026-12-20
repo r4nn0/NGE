@@ -255,9 +255,8 @@ void TextRenderer::LoadShader(Shader* _shader){
 }
 void TextRenderer::flush(){
     m_Shader->Use();
-    Camera cam = Engine::getInstance().camera;
-    glUniformMatrix4fv(m_Shader->getUniform("vw_matrix"), 1, GL_FALSE, glm::value_ptr(cam.GetView2D()));
-    glUniformMatrix4fv(m_Shader->getUniform("proj_matrix"), 1, GL_FALSE, glm::value_ptr(cam.GetProj2D()));
+    glUniformMatrix4fv(m_Shader->getUniform("vw_matrix"), 1, GL_FALSE, glm::value_ptr(cam->GetView2D()));
+    glUniformMatrix4fv(m_Shader->getUniform("proj_matrix"), 1, GL_FALSE, glm::value_ptr(cam->GetProj2D()));
     
     
     glBindVertexArray(m_VAO);

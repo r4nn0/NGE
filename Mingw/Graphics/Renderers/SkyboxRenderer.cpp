@@ -1,6 +1,7 @@
 #include "SkyboxRenderer.h"
 
 Skybox::Skybox(){
+    m_Shader=nullptr;
     skyboxVertices = {
         -1,  1, -1,  -1, -1, -1,   1, -1, -1,   1, -1, -1,   1,  1, -1,  -1,  1, -1,
         -1, -1,  1,  -1, -1, -1,  -1,  1, -1,  -1,  1, -1,  -1,  1,  1,  -1, -1,  1,
@@ -56,19 +57,21 @@ Skybox::Skybox(){
     //glVertexArrayAttribBinding(m_VAO,i,0);
     
     glVertexArrayAttribFormat(m_VAO, 0, 3, GL_FLOAT, GL_FALSE, 0);
-    m_Shader=CreateShader(LoadShaderFromFile("./Graphics/Shaders/skyboxShader.vs").c_str(),
-                          LoadShaderFromFile("./Graphics/Shaders/skyboxShader.fs").c_str());
 }
-
-void Skybox::Render(){
+void Skybox::LoadShader(Shader* _shader){
+    if(m_Shader!=nullptr)
+        delete m_Shader;
+    m_Shader = _shader;
+}
+void Skybox::flush(){
     glDepthFunc(GL_LEQUAL);
     glDepthMask(GL_FALSE);
 
-    glUseProgram(m_Shader);
-    Camera cam = Engine::getInstance().camera;
-    glUniformMatrix4fv(glGetUniformLocation(m_Shader, "view"), 1, GL_FALSE, glm::value_ptr(cam.GetView3D()));
-    glUniformMatrix4fv(glGetUniformLocation(m_Shader, "projection"), 1, GL_FALSE, glm::value_ptr(cam.GetProj3D()));
-    glUniform1i(glGetUniformLocation(m_Shader, "skybox"), 0);
+    m_Shader->Use();
+    
+    glUniformMatrix4fv(m_Shader->getUniform("view"), 1, GL_FALSE, glm::value_ptr(cam->GetView3D()));
+    glUniformMatrix4fv(m_Shader->getUniform("projection"), 1, GL_FALSE, glm::value_ptr(cam->GetProj3D()));
+    glUniform1i(m_Shader->getUniform("skybox"), 0);
 
     glBindVertexArray(m_VAO);
     glActiveTexture(GL_TEXTURE0);

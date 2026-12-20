@@ -1,13 +1,14 @@
 #ifndef SKYBOX_RENDERER_H
 #define SKYBOX_RENDERER_H
-#include <ngestd.h>
+#include "RendererTemplate.h"
 
-class Skybox{
+class Skybox : public RendererTemplate{
 public:
     Skybox();
-    void Render();
+    void LoadShader(Shader*) override;
+    void flush() override;
 private:
-    unsigned m_VAO, m_VBO, m_Shader, m_TextureID;
+    unsigned m_TextureID;
     std::vector<float> skyboxVertices;
 };
 

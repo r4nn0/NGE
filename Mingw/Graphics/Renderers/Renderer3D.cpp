@@ -15,7 +15,7 @@
  * @brief Initialize batch renderer to pass correct values to shaders
  * 
  */
-Renderer3D::Renderer3D() : m_LightCount(0), m_OpaqueSize(0), m_BlendSize(0), vboOffset(0), m_indexCount(0), m_instanceCount(0),m_morphPositionsOffset(0), m_jointOffset(0), m_morphWeightsOffset(0), m_nodeMatrixOffset(0), m_materialOffset(0), m_drawDataOffset(0) , m_fence(nullptr), window_size(Engine::getInstance().getWindowSize()), updateIndices(false), firstFlush(false){
+Renderer3D::Renderer3D() : m_OpaqueSize(0), m_BlendSize(0), m_LightCount(0), vboOffset(0), m_indexCount(0), m_instanceCount(0),m_morphPositionsOffset(0), m_jointOffset(0), m_morphWeightsOffset(0), m_nodeMatrixOffset(0), m_materialOffset(0), m_drawDataOffset(0) , m_fence(nullptr), window_size(Engine::getInstance().getWindowSize()), updateIndices(false), firstFlush(false){
     m_Shader = nullptr;
     glGenQueries(2, m_timerQuery);
     glCreateVertexArrays(1, &m_VAO);
@@ -178,8 +178,16 @@ void Renderer3D::flush(){
     if (!m_Buff || !indexPtr || !mmSSBOptr || !mpSSBOptr || !jmSSBOptr || !mwSSBOptr || !nmSSBOptr || !materialSSBOptr || !ddSSBOptr || !m_LightUBOBase) {
         //printf("%p\n", indexPtr );
         std::cerr << "Failed to map one of the buffer!" << std::endl;
-        printf("VBO: %p\nIBO: %p\nModelMatrixSSBO: %p\nMorphPositionsSSBO: %p\nJointMatrixSSBO: %p\nMorphWeightsSSBO: %p\nNodeMatrixSSBO: %p\nMaterialSSBO: %p\nDrawDataSSBO: %p\nLightsUBO:%p\n"
-               ,m_Buff, indexPtr, mmSSBOptr, mpSSBOptr, jmSSBOptr, mwSSBOptr, nmSSBOptr, nmSSBOptr, materialSSBOptr, ddSSBOptr, m_LightUBOBase);
+        std::cout << std::hex << "m_Buff: " << m_Buff << std::endl
+                              << "indexPtr: " << indexPtr << std::endl 
+                              << "mmSSBOptr: " << mmSSBOptr << std::endl 
+                              << "mpSSBOptr: " << mpSSBOptr << std::endl 
+                              << "jmSSBOptr: " << jmSSBOptr << std::endl 
+                              << "mwSSBOptr: " << mwSSBOptr << std::endl 
+                              << "nmSSBOptr: " << nmSSBOptr << std::endl 
+                              << "materialSSBOptr: " << materialSSBOptr << std::endl 
+                              << "ddSSBOptr: " << ddSSBOptr << std::endl 
+                              << "m_LightUBOBase: " << m_LightUBOBase << std::endl;
         return;
     }
     
@@ -320,11 +328,11 @@ void Renderer3D::DepthPass(){
     glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 3, m_MorphWeightsSSBO);
     glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 4, m_NodeMatricesSSBO);
     glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 6, m_DrawDataSSBO);
-    Camera cam = Engine::getInstance().camera;
-    glm::mat4 viewMat = cam.GetView3D();
+    //Camera cam = Engine::getInstance().camera;
+    //glm::mat4 viewMat = ;
 
-    glUniformMatrix4fv(m_DepthShader->getUniform("proj_matrix"), 1,GL_FALSE,glm::value_ptr(cam.GetProj3D()));
-    glUniformMatrix4fv(m_DepthShader->getUniform("vw_matrix"),1,GL_FALSE, glm::value_ptr(viewMat));
+    glUniformMatrix4fv(m_DepthShader->getUniform("proj_matrix"), 1,GL_FALSE,glm::value_ptr(cam->GetProj3D()));
+    glUniformMatrix4fv(m_DepthShader->getUniform("vw_matrix"),1,GL_FALSE, glm::value_ptr(cam->GetView3D()));
     glBindVertexArray(m_VAO);
     glDrawElements(GL_TRIANGLES, m_OpaqueSize, GL_UNSIGNED_INT, nullptr);
     glBindVertexArray(0);
@@ -348,7 +356,7 @@ void Renderer3D::LightCulling(){
 
     GLuint tilesX = (window_size.x  + TILE_SIZE - 1) / TILE_SIZE;
     GLuint tilesY = (window_size.y + TILE_SIZE - 1) / TILE_SIZE;
-    Camera cam = Engine::getInstance().camera;
+    //Camera cam = Engine::getInstance().camera;
     m_LightCullingShader->Use();
     glBindBufferBase(GL_UNIFORM_BUFFER, 7, m_LightsUBO);
     glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 8, m_TileInfoSSBO);
@@ -358,14 +366,14 @@ void Renderer3D::LightCulling(){
         m_LightCullingShader->getUniform("uViewMatrix"),
         1,
         GL_FALSE,
-        glm::value_ptr(cam.GetView3D())
+        glm::value_ptr(cam->GetView3D())
     );
 
     glUniformMatrix4fv(
         m_LightCullingShader->getUniform("uProjectionMatrix"),
         1,
         GL_FALSE,
-        glm::value_ptr(cam.GetProj3D())
+        glm::value_ptr(cam->GetProj3D())
     );
     glUniform1ui(
         m_LightCullingShader->getUniform("uTilesX"),
@@ -383,7 +391,7 @@ void Renderer3D::LightCulling(){
     );
     glUniform1f(
         m_LightCullingShader->getUniform("uNearPlane"),
-        cam.znear3D
+        cam->znear3D
     );
     glBindTextureUnit(0, m_DepthTexture);
 
@@ -404,16 +412,16 @@ void Renderer3D::ForwardPass(){
     glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 9, m_TileLightIndicesSSBO);
     
     
-    Camera cam = Engine::getInstance().camera;
-    glm::mat4 viewMat = cam.GetView3D();
+    //Camera cam = Engine::getInstance().camera;
+    //glm::mat4 viewMat = cam->GetView3D();
     
     
-    glUniformMatrix4fv(m_uProjMatrix, 1,GL_FALSE,glm::value_ptr(cam.GetProj3D()));
-    glUniformMatrix4fv(m_uVwMatrix,1,GL_FALSE, glm::value_ptr(viewMat));
+    glUniformMatrix4fv(m_uProjMatrix, 1,GL_FALSE,glm::value_ptr(cam->GetProj3D()));
+    glUniformMatrix4fv(m_uVwMatrix,1,GL_FALSE, glm::value_ptr(cam->GetView3D()));
 
     
     glUniform1i(m_uLightCount, m_LightCount);
-    glUniform3fv(m_uViewPos, 1, glm::value_ptr(cam.position3D));
+    glUniform3fv(m_uViewPos, 1, glm::value_ptr(cam->position3D));
     glUniform1f(m_uAmbientStrength, 0.2);
     glUniform1ui(m_uTilesX, m_TilesX);
     glBindVertexArray(m_VAO);

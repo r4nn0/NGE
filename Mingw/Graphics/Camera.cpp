@@ -2,7 +2,7 @@
 Camera::Camera(glm::vec2 window_size) : position3D(glm::vec3(0.0f)), rotation3D(glm::vec3(0.0f)), orbit(glm::vec3(0.0f)), orbitDistance(0.0f),
                        fov(60.0f), view_size(window_size), znear3D(0.1f), zfar3D(500.0f),
                        position2D(glm::vec3(0.0f)), rotation2D(0.0f), oldZoom2D(glm::vec2(1.0f)),zoom2D(glm::vec2(1.0f)), znear2D(-128), zfar2D(127),
-                       view3D(glm::mat4(1.0f)), view2D(glm::mat4(1.0f)), proj2D(glm::mat4(1.0f)), proj3D(glm::mat4(1.0f)),
+                       view3D(glm::mat4(1.0f)), view2D(glm::mat4(1.0f)), proj3D(glm::mat4(1.0f)),proj2D(glm::mat4(1.0f)),
                        dirty(0xFFFFFFFF){
 }
 
