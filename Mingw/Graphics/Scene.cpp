@@ -39,7 +39,7 @@ Scene::~Scene(){
 
 void Scene::Render(){
     fb->Bind();
-    skyboxRenderer.flush();
+    //skyboxRenderer.flush();
     if(toFlush & 1)
         renderer2D.flush();
     if(toFlush & 2)
