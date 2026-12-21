@@ -1,0 +1,36 @@
+{
+  "version": 3,
+  "configurePresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "generator": "MinGW Makefiles",
+      "binaryDir": "${sourceDir}/build/${presetName}"
+    },
+    {
+      "name": "x64",
+      "hidden": true,
+      "environment": { "PATH": "C:/mingw64/bin;$penv{PATH}" },
+      "cacheVariables": { "CMAKE_CXX_COMPILER": "C:/mingw64/bin/g++.exe" }
+    },
+    {
+      "name": "x32",
+      "hidden": true,
+      "environment": { "PATH": "C:/mingw32/bin;$penv{PATH}" },
+      "cacheVariables": { "CMAKE_CXX_COMPILER": "C:/mingw32/bin/g++.exe" }
+    },
+    { "name": "static", "hidden": true, "cacheVariables": { "NGE_STATIC": "ON" } },
+    { "name": "dynamic", "hidden": true, "cacheVariables": { "NGE_STATIC": "OFF" } },
+    { "name": "debug", "hidden": true, "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug" } },
+    { "name": "release", "hidden": true, "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" } },
+
+    { "name": "x64-static-debug", "inherits": ["base", "x64", "static", "debug"] },
+    { "name": "x64-static-release", "inherits": ["base", "x64", "static", "release"] },
+    { "name": "x64-dynamic-debug", "inherits": ["base", "x64", "dynamic", "debug"] },
+    { "name": "x64-dynamic-release", "inherits": ["base", "x64", "dynamic", "release"] },
+    { "name": "x32-static-debug", "inherits": ["base", "x32", "static", "debug"] },
+    { "name": "x32-static-release", "inherits": ["base", "x32", "static", "release"] },
+    { "name": "x32-dynamic-debug", "inherits": ["base", "x32", "dynamic", "debug"] },
+    { "name": "x32-dynamic-release", "inherits": ["base", "x32", "dynamic", "release"] }
+  ]
+}

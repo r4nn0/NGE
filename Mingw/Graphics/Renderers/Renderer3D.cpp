@@ -304,8 +304,8 @@ void Renderer3D::flush(){
         glFlushMappedNamedBufferRange(m_VBO, 0, vboOffset * sizeof(Vertex3D));
         glFlushMappedNamedBufferRange(m_IBO, 0, (m_OpaqueSize + m_BlendSize) * sizeof(unsigned int));
         firstFlush = false;
-        std::cout << m_OpaqueSize << ":" << m_BlendSize << std::endl;
-        std::cout << "Flushed !" << std::endl;
+        //std::cout << m_OpaqueSize << ":" << m_BlendSize << std::endl;
+        //std::cout << "Flushed !" << std::endl;
     }
     
     DepthPass();

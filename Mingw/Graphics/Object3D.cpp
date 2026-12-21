@@ -144,7 +144,7 @@ std::vector<glm::vec4> Object3D::readVecFloat(const tinygltf::Primitive& primiti
     //for(auto attr : primitive.attributes)
         //std::cout << attr.first << " " << attr.second << std::endl;
     if(primitive.attributes.find(attr)==primitive.attributes.end()){
-        std::cerr << "Missing attribute: " << attr << std::endl;
+        //std::cerr << "Missing attribute: " << attr << std::endl;
         return vecOut;
     }
     const tinygltf::Accessor& posAccessor = model.accessors[primitive.attributes.at(attr)];

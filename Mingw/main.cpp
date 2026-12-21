@@ -1,4 +1,4 @@
-#include <algorithm>
+#include <Audio/AudioManager.h>
 #include <locale>
 #include <codecvt>
 #include <Util/ngestd.h>
@@ -34,6 +34,12 @@ int main (){
     Engine& gameEngine = Engine::getInstance("NGE");
     gameEngine.setBackgroundColor(BACKGROUND_COLOR);
 
+    AudioManager audioManager;
+    if (!audioManager.Initialize())
+    {
+        std::cerr << "Failed to initialize audio system!\n";
+        return -1;
+    }
     /*
     NetworkManager networkManager;
     networkManager.Initialize(27016);
@@ -56,7 +62,7 @@ int main (){
     float actdir= -60;
     float actpitch= 0;
     float sense = 0.12f;
-    float hsp = 0, vsp=0, zsp=-2.5;
+    float hsp = 0, vsp=0, zsp=0;
     const float desiredFPS = 200;
     
     

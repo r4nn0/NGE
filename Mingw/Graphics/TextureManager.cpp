@@ -212,7 +212,7 @@ int TextureManager::createTexture(GLuint glTexture, int width, int height, int m
     m_textures[textureID] = info;
     
     
-    std::cout << "Texture created with ID: " << textureID << ", total memory usage: " << (m_currentMemoryUsage / 1024 / 1024) << " MB"  << ", Memory budget: " << (m_memoryBudget/1024/1024) << " MB" << std::endl;
+    //std::cout << "Texture created with ID: " << textureID << ", total memory usage: " << (m_currentMemoryUsage / 1024 / 1024) << " MB"  << ", Memory budget: " << (m_memoryBudget/1024/1024) << " MB" << std::endl;
     
     return textureID;
 }
@@ -328,7 +328,7 @@ size_t TextureManager::calculateMemorySize(int width, int height, int mipLevels)
 
 void TextureManager::evictTexturesIfNeeded() {
     while (m_currentMemoryUsage > m_memoryBudget && !m_textures.empty()) {
-        std::cout << "Called evict textures" << std::endl;
+        // std::cout << "Called evict textures" << std::endl;
         // Find least recently used texture with refCount <= 0
         int oldestID = -1;
         std::chrono::steady_clock::time_point oldestTime;
