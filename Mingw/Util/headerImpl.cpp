@@ -2,4 +2,7 @@
 #define STB_IMAGE_IMPLEMENTATION
 #define STB_IMAGE_WRITE_IMPLEMENTATION
 #define STBI_FAILURE_USERMSG
+#define STBI_NO_FAILURE_STRINGS
+#define DR_WAV_IMPLEMENTATION
+#include "dr_wav.h"
 #include <tiny_gltf.h>

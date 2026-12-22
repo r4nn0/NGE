@@ -5,7 +5,7 @@
 #include <dirent.h>
 #include <regex>
 #include <Core/Object2D.h>
-#include <Core/Entity.h>
+#include <Core/Object3D.h>
 #include <Graphics/TextureManager.h>
 #include <Graphics/Light.h>
 #include <Graphics/Shape.h>

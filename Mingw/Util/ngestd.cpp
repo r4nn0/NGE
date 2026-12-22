@@ -203,11 +203,11 @@ void LoadModelsToMemory(){
             std::string objPath="Assets/3DObjects/";
             objPath+=en->d_name;
             if(std::regex_match(objPath, ext)){
-                Object3D *obj = new Object3D(objPath.c_str());
+                Model *obj = new Model(objPath.c_str());
                 std::string objFullname = en->d_name;
                 std::string objName = objFullname.substr(0, objFullname.find("."));
                 //std::cout << objName << std::endl;
-                ObjectsTotal.insert({objName, obj});
+                ModelsTotal.insert({objName, obj});
                 
             }
         }

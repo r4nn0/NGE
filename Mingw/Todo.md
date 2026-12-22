@@ -6,11 +6,14 @@
 ## A couple of collision checking functions
 ## Shader hotloading
 ## Basic Networking implementation
+## Wav playing
+
+
+
 
 
 ### Fix Culling
 ### Add shadow map
-### Add soundplaying to engine using OpenAL: https://github.com/kcat/openal-soft
 ### Add collision boxes (Both 2D and 3D)
 ### Fix 2D Camera zoom (Skip?)
 ### Add tripple buffering (better performance)
@@ -43,3 +46,4 @@
 ### Fix light for objects that has no material attached (Manual renderd objects / Polygons) (Done)
 ### Avoid unnecessary buffer mapping / unmapping (Map only once and keep using the mapped storage) (Done)
 ### Fix Skybox (Currently using obselete functions, use modern GL calls instead) (Done)
+### Add soundplaying to engine using OpenAL: https://github.com/kcat/openal-soft (Done)

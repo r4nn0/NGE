@@ -37,6 +37,7 @@ namespace gmath{
     double abs(double);
     double min(double, double);
     double max(double, double);
+    double clamp(double, double, double);
 
     int factorial( int);
     long long irandom(long long, long long);

@@ -57,7 +57,7 @@ private:
 
     std::vector<unsigned> OpaqueIndices, BlendIndices;
     bool updateIndices, firstFlush;
-    std::vector<std::reference_wrapper<Object3D>> Objects3DToRender;
+    std::vector<std::reference_wrapper<Model>> ModelsToRender;
     std::vector<GPULight> Lights;
 };
 

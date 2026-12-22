@@ -1,14 +1,12 @@
-#include <Audio/AudioManager.h>
 #include <locale>
 #include <codecvt>
 #include <Util/ngestd.h>
-#include <Core/Entity.h>
 #include <Graphics/Framebuffer.h>
 #include <Graphics/Scene.h>
 #include <Graphics/Renderers/ScreenRenderer.h>
 #include <Networking/NetworkManager.h>
 #include <glm/gtx/string_cast.hpp>
-
+#include <Audio/AudioManager.h>
 //#include "Networking/UDPTransport.h"
 //#include <vulkan/vulkan.h>
 /*! \mainpage NGE (NewbiesGameEngine)
@@ -40,6 +38,14 @@ int main (){
         std::cerr << "Failed to initialize audio system!\n";
         return -1;
     }
+    audioManager.LoadSound("Test","Assets/Audio/test-mono.wav");
+    
+    audioManager.SetGain(1.0f);
+    audioManager.Set3D("Test", true);
+    audioManager.SetLoop("Test", true);
+    audioManager.SetPosition("Test", glm::vec3(0.0f));
+    audioManager.PlaySound("Test");
+    //audioManager.Shutdown();
     /*
     NetworkManager networkManager;
     networkManager.Initialize(27016);
@@ -68,13 +74,28 @@ int main (){
     
     
     float fpsReal=0;
+    
+    //float gain = 0.5f;
     //auto prevTime=std::chrono::steady_clock::now();
     //CTimer ct;
     //ct.Init();
+    //double scrollYprev = scrollY;
     while(!glfwWindowShouldClose(gameEngine.get_window())){
+        
+        /*if(scrollYprev!=scrollY){
+            gain+= (scrollY - scrollYprev) / 100.0f;
+            scrollYprev = scrollY;
+            gain = gmath::clamp(gain, 0.0f, 1.0f);
+            audioManager.SetGain(gain);
+        }*/
+        
+        
+        //std::cout << scrollY << std::endl;
+        
         //ct.Update();
         //networkManager.Update(1);
         //gameEngine.camera = cam;
+        
         float LX = gamepad_axis_value(0, GLFW_GAMEPAD_AXIS_LEFT_X) > 0.5 ? 1 : gamepad_axis_value(0, GLFW_GAMEPAD_AXIS_LEFT_X) <-0.5 ? -1 : 0;
         float LY = gamepad_axis_value(0, GLFW_GAMEPAD_AXIS_LEFT_Y) > 0.5 ? 1 : gamepad_axis_value(0, GLFW_GAMEPAD_AXIS_LEFT_Y) <-0.5 ? -1 : 0;
 
@@ -95,6 +116,14 @@ int main (){
             fpsString = std::to_wstring((int)gmath::round(fpsReal));
             updatestrFPS=0;
         }
+
+
+        audioManager.SetListenerOrientation(cam.GetForward(), cam.GetUp());
+        audioManager.SetListenerPos(cam.position3D);
+        audioManager.UpdateListener(deltaTime);
+        
+        
+        
         //fpsString = std::to_wstring((int)gmath::round());
         //std::cout << "FPS: " <<fpsReal <<  std::endl;
         if (keyboard_check_pressed(GLFW_KEY_ESCAPE))

@@ -36,6 +36,11 @@ double gmath::max(double a, double b){
  * @param r2 last value in the range 
  * @return long long return the generated random number
  */
+double gmath::clamp(double var, double v1, double v2){
+    if(var < gmath::min(v1, v2)) return gmath::min(v1, v2);
+    if(var > gmath::max(v1, v2)) return gmath::max(v1, v2);
+    return var;
+}
 long long gmath::irandom(long long r1, long long r2){
     static unsigned long long seed=std::chrono::system_clock::now().time_since_epoch().count();
     long long retVal;

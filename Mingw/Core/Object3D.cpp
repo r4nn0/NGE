@@ -1,4 +1,4 @@
-#include "Entity.h"
+#include "Object3D.h"
 
 Entity::Entity(std::string objName) : scale(glm::vec3(1.0f)),
                                       rotation(glm::vec3(0.0f)),
@@ -23,10 +23,10 @@ void Entity::modelSet(std::string objName){
     objectName=objName;
     //if(model!=nullptr) delete model;
     
-    model = new Object3D();
+    model = new Model();
     
-    std::map<std::string, Object3D*>::iterator pos = ObjectsTotal.find(objName);
-    if(pos==ObjectsTotal.end()){
+    std::map<std::string, Model*>::iterator pos = ModelsTotal.find(objName);
+    if(pos==ModelsTotal.end()){
         std::cout << "Object not found or not loaded to memory!" << std::endl;
         model->samplePlane2D();
         return;

@@ -1,14 +1,14 @@
-#include "Object3D.h"
+#include "Model.h"
 #include "TextureManager.h"
-std::map<std::string, Object3D*> ObjectsTotal;
+std::map<std::string, Model*> ModelsTotal;
 //TexutrePage TextureAtlas3D;
-Object3D::Object3D(){
+Model::Model(){
     
 }
-Object3D::Object3D(const char* file) : wasRendered(false), instanceID(-1), modelMatrix(glm::mat4(1.0f)){
+Model::Model(const char* file) : wasRendered(false), instanceID(-1), modelMatrix(glm::mat4(1.0f)){
     LoadModel(file);
 }
-bool Object3D::LoadModel(const char* file){
+bool Model::LoadModel(const char* file){
     tinygltf::TinyGLTF loader;
     std::string err;
     std::string warn;
@@ -40,7 +40,7 @@ bool Object3D::LoadModel(const char* file){
     
     return true;
 }
-void Object3D::InitializeNodes(){
+void Model::InitializeNodes(){
     size_t nodeCount = model.nodes.size();
 
     nodeTranslation.resize(nodeCount);
@@ -103,13 +103,13 @@ void Object3D::InitializeNodes(){
         morphWeights[i].assign( node.weights.begin(), node.weights.end());
     }
 }
-void Object3D::LoadMeshes() {
+void Model::LoadMeshes() {
     for (int nodeIndex : scene->nodes)
     {
         LoadNode(nodeIndex);
     }
 }
-void Object3D::LoadNode(int nodeIndex){
+void Model::LoadNode(int nodeIndex){
     const tinygltf::Node& node = model.nodes[nodeIndex];
     
     if (node.mesh >= 0){
@@ -124,7 +124,7 @@ void Object3D::LoadNode(int nodeIndex){
         LoadNode(child);
     }
 }
-void Object3D::LoadPrimitive(const tinygltf::Primitive& primitive, int nodeIndex, int skinIndex){
+void Model::LoadPrimitive(const tinygltf::Primitive& primitive, int nodeIndex, int skinIndex){
     Primitive newPrimitive;
 
     newPrimitive.nodeIndex = nodeIndex;
@@ -139,7 +139,7 @@ void Object3D::LoadPrimitive(const tinygltf::Primitive& primitive, int nodeIndex
 
     primitives.push_back(std::move(newPrimitive));
 }
-std::vector<glm::vec4> Object3D::readVecFloat(const tinygltf::Primitive& primitive, const std::string& attr, int expectedComponents){
+std::vector<glm::vec4> Model::readVecFloat(const tinygltf::Primitive& primitive, const std::string& attr, int expectedComponents){
     std::vector<glm::vec4> vecOut;
     //for(auto attr : primitive.attributes)
         //std::cout << attr.first << " " << attr.second << std::endl;
@@ -167,7 +167,7 @@ std::vector<glm::vec4> Object3D::readVecFloat(const tinygltf::Primitive& primiti
     return vecOut;
 }
 
-void Object3D::LoadVertices(const tinygltf::Primitive& primitive, Primitive& outPrimitive){
+void Model::LoadVertices(const tinygltf::Primitive& primitive, Primitive& outPrimitive){
 
 
     std::vector<glm::vec4> pos = readVecFloat(primitive, "POSITION", 3);
@@ -208,7 +208,7 @@ void Object3D::LoadVertices(const tinygltf::Primitive& primitive, Primitive& out
         outPrimitive.vertices[i] = vertex;
     }
 }
-void Object3D::LoadIndices(const tinygltf::Primitive& primitive, Primitive& outPrimitive) {
+void Model::LoadIndices(const tinygltf::Primitive& primitive, Primitive& outPrimitive) {
     if (primitive.indices < 0)
         return;
 
@@ -254,7 +254,7 @@ void Object3D::LoadIndices(const tinygltf::Primitive& primitive, Primitive& outP
             break;
     }
 }
-void Object3D::ComputeTangents(Primitive& outPrimitive){
+void Model::ComputeTangents(Primitive& outPrimitive){
     size_t vertexCount = outPrimitive.vertices.size();
     if (vertexCount == 0 || outPrimitive.indices.empty())
         return;
@@ -305,7 +305,7 @@ void Object3D::ComputeTangents(Primitive& outPrimitive){
         outPrimitive.vertices[i].tangent = glm::vec4(tangent, handedness);
     }
 }
-void Object3D::LoadMorphTargets(const tinygltf::Primitive& primitive, Primitive& outPrimitive){
+void Model::LoadMorphTargets(const tinygltf::Primitive& primitive, Primitive& outPrimitive){
     size_t morphTargetCount = primitive.targets.size();
 
     if (morphTargetCount == 0)
@@ -367,7 +367,7 @@ void Object3D::LoadMorphTargets(const tinygltf::Primitive& primitive, Primitive&
         }
     }
 }
-void Object3D::LoadTextures(){
+void Model::LoadTextures(){
     std::string basePath = "3DObjects/";
     TextureManager& texManager = TextureManager::getInstance();
     // First, load all images from the glTF model
@@ -489,7 +489,7 @@ void Object3D::LoadTextures(){
         m.doubleSided         = mat.doubleSided;
     }
 }
-void Object3D::LoadSkins(){
+void Model::LoadSkins(){
     skins.resize(model.skins.size());
 
     for (size_t skinIndex = 0; skinIndex < model.skins.size(); skinIndex++)
@@ -529,7 +529,7 @@ void Object3D::LoadSkins(){
         }
     }
 }
-void Object3D::InitializeMorphWeights(){
+void Model::InitializeMorphWeights(){
     for (size_t nodeIndex = 0; nodeIndex < model.nodes.size(); nodeIndex++)
     {
         const tinygltf::Node& node = model.nodes[nodeIndex];
@@ -547,7 +547,7 @@ void Object3D::InitializeMorphWeights(){
         }
     }
 }
-void Object3D::CalculateAnimationDuration(){
+void Model::CalculateAnimationDuration(){
     animationDurations.resize(model.animations.size());
     for (size_t animIndex = 0; animIndex < model.animations.size(); animIndex++)
     {
@@ -571,7 +571,7 @@ void Object3D::CalculateAnimationDuration(){
         animationDurations[animIndex] = maxTime;
     }
 }
-void Object3D::UpdateAnimation(float deltaTime){
+void Model::UpdateAnimation(float deltaTime){
     if (!playing) {
         //std::cout << "Animation not playing!" << std::endl;
         return;
@@ -679,7 +679,7 @@ void Object3D::UpdateAnimation(float deltaTime){
 
     UpdateSkinMatrices();
 }
-void Object3D::UpdateNodeMatrices(){
+void Model::UpdateNodeMatrices(){
     for (size_t i = 0; i < model.nodes.size(); i++)
     {
         glm::mat4 T =
@@ -700,14 +700,14 @@ void Object3D::UpdateNodeMatrices(){
         UpdateNodeRecursive(rootNode, glm::mat4(1.0f));
     }
 }
-void Object3D::UpdateNodeRecursive(int nodeIndex, const glm::mat4& parent){
+void Model::UpdateNodeRecursive(int nodeIndex, const glm::mat4& parent){
     nodeGlobalMatrix[nodeIndex] = parent * nodeLocalMatrix[nodeIndex];
     for (int child : model.nodes[nodeIndex].children)
     {
         UpdateNodeRecursive(child, nodeGlobalMatrix[nodeIndex]);
     }
 }
-void Object3D::UpdateSkinMatrices()
+void Model::UpdateSkinMatrices()
 {
     for (size_t skinIndex = 0; skinIndex < skins.size(); skinIndex++)
     {
@@ -725,7 +725,7 @@ void Object3D::UpdateSkinMatrices()
         }
     }
 }
-void Object3D::samplePlane2D(){
+void Model::samplePlane2D(){
     Vertex3D botLeft, botRight, topRight, topLeft;
     //botLeft.textureSlot = botRight.textureSlot=topRight.textureSlot=topLeft.textureSlot=0;
     botLeft.pos = glm::vec3(-5.f, 0,-5.f );
@@ -770,7 +770,7 @@ void Object3D::samplePlane2D(){
     TextureIDs[0] = 0;
     materials.push_back(mat);
 }
-void Object3D::switchTexture(int texID){
+void Model::switchTexture(int texID){
     TextureManager& texManager = TextureManager::getInstance();
     materials[0].albedoHandle = texManager.getTextureHandle(texID);
 }

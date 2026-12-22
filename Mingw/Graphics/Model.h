@@ -7,11 +7,11 @@
 #include <tiny_gltf.h>
 #include <Util/Ngetype.h>
 #include <glm/gtc/type_ptr.hpp>
-class Object3D
+class Model
 {
 public:
-    Object3D();
-    Object3D(const char*);
+    Model();
+    Model(const char*);
     bool wasRendered;
     int instanceID;
     tinygltf::Model model;
@@ -91,4 +91,4 @@ public:
     void samplePlane2D();
     void switchTexture(int texID);
 };
-extern std::map<std::string, Object3D*> ObjectsTotal;
+extern std::map<std::string, Model*> ModelsTotal;

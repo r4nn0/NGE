@@ -1,6 +1,6 @@
 #pragma once
 
-#include <Graphics/Object3D.h>
+#include <Graphics/Model.h>
 
 class Entity{
 public:
@@ -10,11 +10,11 @@ public:
     void UpdateAnimation(float);
     void Render();
     void modelSet(std::string);
-    Object3D& getModel() {return *model;}
+    Model& getModel() {return *model;}
     void setTexture(int texID);
     const std::string& getModelName()const { return objectName;} 
     glm::vec3 scale, rotation, position;
 private:
     std::string objectName;
-    Object3D* model;
+    Model* model;
 };

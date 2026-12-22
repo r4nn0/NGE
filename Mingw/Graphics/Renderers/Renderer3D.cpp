@@ -157,7 +157,7 @@ void Renderer3D::AddLight(Light& light){
     Lights.push_back(l);
 }
 void Renderer3D::Render(Entity& obj){
-    Objects3DToRender.push_back(obj.getModel());
+    ModelsToRender.push_back(obj.getModel());
 }
 void Renderer3D::flush(){
     //static bool firstFlush = true;
@@ -206,7 +206,7 @@ void Renderer3D::flush(){
     m_materialOffset = m_instanceCount = m_morphPositionsOffset = m_jointOffset = m_morphWeightsOffset =  m_nodeMatrixOffset = 0;
 
     
-    for(Object3D& obj : Objects3DToRender){
+    for(Model& obj : ModelsToRender){
         for(int i=0;i<4 ;i++){
             TextureManager::getInstance().addRef(obj.TextureIDs[i]);
         }
@@ -222,7 +222,7 @@ void Renderer3D::flush(){
         m_nodeMatrixOffset += obj.nodeGlobalMatrix.size();
 
         
-        for(Object3D::Skin& skin: obj.skins){
+        for(Model::Skin& skin: obj.skins){
             skinOffsets[skin.skinIndex] =  m_jointOffset;
             memcpy(jmSSBOptr + m_jointOffset, skin.finalJointMatrices.data(), skin.finalJointMatrices.size()* sizeof(glm::mat4));
             
@@ -240,7 +240,7 @@ void Renderer3D::flush(){
         
         
         
-        for(Object3D::Primitive& prim : obj.primitives){
+        for(Model::Primitive& prim : obj.primitives){
             glm::mat4 normalMat = glm::transpose(glm::inverse(obj.modelMatrix * obj.nodeGlobalMatrix[prim.nodeIndex]));
             m_drawDataOffset++;
             int materialDefaultSlot = 0;
@@ -454,12 +454,12 @@ void Renderer3D::ForwardPass(){
     m_fence= glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
 
 
-    for(Object3D& obj : Objects3DToRender){
+    for(Model& obj : ModelsToRender){
         for(int i=0;i<4 ;i++){
             TextureManager::getInstance().releaseRef(obj.TextureIDs[i]);
         }
     }
-    Objects3DToRender.clear();
+    ModelsToRender.clear();
 
     glBindVertexArray(0);
     
