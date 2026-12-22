@@ -1,12 +1,13 @@
 #include <locale>
 #include <codecvt>
+#include <Networking/NetworkManager.h>
+#include <Audio/AudioManager.h>
+#include <Util/Timer.h>
 #include <Util/ngestd.h>
 #include <Graphics/Framebuffer.h>
 #include <Graphics/Scene.h>
 #include <Graphics/Renderers/ScreenRenderer.h>
-#include <Networking/NetworkManager.h>
 #include <glm/gtx/string_cast.hpp>
-#include <Audio/AudioManager.h>
 //#include "Networking/UDPTransport.h"
 //#include <vulkan/vulkan.h>
 /*! \mainpage NGE (NewbiesGameEngine)
@@ -33,18 +34,15 @@ int main (){
     gameEngine.setBackgroundColor(BACKGROUND_COLOR);
 
     AudioManager audioManager;
-    if (!audioManager.Initialize())
-    {
-        std::cerr << "Failed to initialize audio system!\n";
-        return -1;
-    }
+    audioManager.Initialize();
+    //audioManager.LoadSound("SoundName", "PathToSound");
+    /*
     audioManager.LoadSound("Test","Assets/Audio/test-mono.wav");
-    
     audioManager.SetGain(1.0f);
     audioManager.Set3D("Test", true);
     audioManager.SetLoop("Test", true);
     audioManager.SetPosition("Test", glm::vec3(0.0f));
-    audioManager.PlaySound("Test");
+    audioManager.PlaySound("Test");*/
     //audioManager.Shutdown();
     /*
     NetworkManager networkManager;
@@ -77,8 +75,8 @@ int main (){
     
     //float gain = 0.5f;
     //auto prevTime=std::chrono::steady_clock::now();
-    //CTimer ct;
-    //ct.Init();
+    CTimer ct;
+    ct.Init();
     //double scrollYprev = scrollY;
     while(!glfwWindowShouldClose(gameEngine.get_window())){
         
@@ -92,7 +90,7 @@ int main (){
         
         //std::cout << scrollY << std::endl;
         
-        //ct.Update();
+        ct.Update();
         //networkManager.Update(1);
         //gameEngine.camera = cam;
         
@@ -105,7 +103,7 @@ int main (){
         //auto currTime=std::chrono::steady_clock::now();
         //std::chrono::duration<float> dt = currTime-prevTime;
         //prevTime=currTime;
-        //fpsReal = ct.GetFPS();
+        fpsReal = ct.GetFPS();
         static float deltaTime = 1;
         if(fpsReal>0.0f)
             deltaTime = desiredFPS/fpsReal;
@@ -117,11 +115,11 @@ int main (){
             updatestrFPS=0;
         }
 
-
+        /*
         audioManager.SetListenerOrientation(cam.GetForward(), cam.GetUp());
         audioManager.SetListenerPos(cam.position3D);
         audioManager.UpdateListener(deltaTime);
-        
+        */
         
         
         //fpsString = std::to_wstring((int)gmath::round());

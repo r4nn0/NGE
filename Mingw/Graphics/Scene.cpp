@@ -40,13 +40,13 @@ Scene::~Scene(){
 void Scene::Render(){
     fb->Bind();
     //skyboxRenderer.flush();
-    if(toFlush & 1)
-        renderer2D.flush();
-    if(toFlush & 2)
-        textRenderer.flush();
     if(toFlush & 4)
         primRenderer.flush();
     if(toFlush & 8)
         renderer3D.flush();
+    if(toFlush & 1)
+        renderer2D.flush();
+    if(toFlush & 2)
+        textRenderer.flush();
     fb->Unbind();
 }

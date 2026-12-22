@@ -1,6 +1,6 @@
 
 #pragma once
-
+#include <winsock2.h>
 #include "NetworkTypes.h"
 #include "UDPTransport.h"
 #include "Packet.h"

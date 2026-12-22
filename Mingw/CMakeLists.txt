@@ -85,11 +85,19 @@ target_link_libraries(NGE PRIVATE
 )
 
 # Output configuration
-set_target_properties(NGE PROPERTIES
-    RUNTIME_OUTPUT_DIRECTORY "${PROJECT_SOURCE_DIR}"
-    OUTPUT_NAME_RELEASE NGE${BITS}-rel
-    OUTPUT_NAME_DEBUG NGE${BITS}-dbg
-)
+if(NGE_STATIC)
+    set_target_properties(NGE PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${PROJECT_SOURCE_DIR}"
+        OUTPUT_NAME_RELEASE NGE${BITS}-static-rel
+        OUTPUT_NAME_DEBUG NGE${BITS}-static-dbg
+    )
+else()
+    set_target_properties(NGE PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${PROJECT_SOURCE_DIR}"
+        OUTPUT_NAME_RELEASE NGE${BITS}-rel
+        OUTPUT_NAME_DEBUG NGE${BITS}-dbg
+    )
+endif()
 
 # Run target
 add_custom_target(run
